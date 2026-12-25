@@ -26,9 +26,6 @@ services:
         restart: always
         networks:
             - nekoha-bot-network
-        depends_on:
-            postgres:
-                condition: service_healthy
 
 networks:
     nekoha-bot-network:

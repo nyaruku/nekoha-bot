@@ -18,10 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 COPY . .
 
-RUN cmake -S . -B build -G Ninja \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_CXX_COMPILER=g++ \
-    && CMAKE_BUILD_PARALLEL_LEVEL="$(nproc)" cmake --build build
+RUN --mount=type=cache,id=nekoha-bot-build,target=/src/out \
+    bash release.sh configure \
+    && bash release.sh build \
+    && cp out/build/x86-release-linux/src/nekoha-bot /nekoha-bot
 
 FROM debian:trixie-slim
 
@@ -38,6 +38,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* /libdpp.deb
 
 WORKDIR /app
-COPY --from=builder /src/build/src/nekoha-bot .
+COPY --from=builder /nekoha-bot .
 
 CMD ["./nekoha-bot"]
