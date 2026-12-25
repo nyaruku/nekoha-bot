@@ -8,6 +8,7 @@ namespace Commands {
     inline const Command Link = {
         "link",
         "Link your osu! account",
+        Group::Osu,
         {
             {"username", "Your osu! username"}
         },

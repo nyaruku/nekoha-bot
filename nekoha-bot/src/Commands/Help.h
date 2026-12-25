@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
 #include "Command.h"
@@ -9,11 +10,17 @@ namespace Commands {
     inline const Command Help = {
         "help",
         "Show all commands",
+        Group::General,
         {},
         [](const Context& context) {
-            std::string text = "**Commands**";
+            std::map<Group, std::string> groups;
             for (const Command& command : all) {
-                text += "\n`" + get_usage(command) + "` " + command.description;
+                groups[command.group] += " `" + command.name + "`";
+            }
+
+            std::string text = "**Commands**";
+            for (const auto& [group, names] : groups) {
+                text += "\n" + get_group_name(group) + ":" + names;
             }
             context.reply(text);
         }

@@ -7,6 +7,7 @@ namespace Commands {
     inline const Command Profile = {
         "profile",
         "Show your linked osu! profile",
+        Group::Osu,
         {},
         [](const Context& context) {
             const UserModel user = UserRepository::find(context.platform, context.user_id);
