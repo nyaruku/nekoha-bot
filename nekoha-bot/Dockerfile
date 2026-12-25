@@ -13,7 +13,7 @@ COPY . .
 RUN cmake -S . -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_CXX_COMPILER=g++ \
-    && cmake --build build --parallel
+    && cmake --build build --parallel "$(nproc)"
 
 FROM debian:trixie-slim
 

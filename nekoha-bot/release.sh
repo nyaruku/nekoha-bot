@@ -5,7 +5,7 @@ if [ "$1" == "configure" ]; then
     cmake --preset x86-release-linux
 elif [ "$1" == "build" ]; then
     echo "Building the CMake project..."
-    cmake --build out/build/x86-release-linux
+    cmake --build out/build/x86-release-linux --parallel "$(nproc)"
 elif [ "$1" == "clean" ]; then
     echo "Cleaning up and configure CMake Project..."
     rm -rf out/build/x86-release-linux
