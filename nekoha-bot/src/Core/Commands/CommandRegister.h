@@ -1,10 +1,10 @@
 #pragma once
 #include <vector>
 #include "Command.h"
-#include "Help.h"
-#include "Link.h"
-#include "Ping.h"
-#include "Profile.h"
+#include "Commands/Help.h"
+#include "Commands/Link.h"
+#include "Commands/Ping.h"
+#include "Commands/Profile.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {

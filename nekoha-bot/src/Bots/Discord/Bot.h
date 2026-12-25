@@ -4,7 +4,7 @@
 #include <variant>
 #include <vector>
 #include <dpp/dpp.h>
-#include "Commands/CommandHandler.h"
+#include "Core/Commands/CommandHandler.h"
 #include "Core/Logging/Logger.h"
 #include "Env.h"
 

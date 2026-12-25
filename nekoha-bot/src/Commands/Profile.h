@@ -1,6 +1,6 @@
 #pragma once
 #include <dpp/utility.h>
-#include "Command.h"
+#include "Core/Commands/Command.h"
 #include "Domain/User/Repository/UserRepository.h"
 
 namespace Commands {

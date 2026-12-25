@@ -1,7 +1,7 @@
 #pragma once
 #include <regex>
 #include <string>
-#include "Command.h"
+#include "Core/Commands/Command.h"
 #include "Domain/User/Repository/UserRepository.h"
 
 namespace Commands {

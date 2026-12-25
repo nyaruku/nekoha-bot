@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <fluxer.h>
-#include "Commands/CommandHandler.h"
+#include "Core/Commands/CommandHandler.h"
 #include "Core/Logging/Logger.h"
 #include "Env.h"
 

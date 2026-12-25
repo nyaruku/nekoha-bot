@@ -2,7 +2,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "Command.h"
+#include "Core/Commands/Command.h"
 
 namespace Commands {
     extern const std::vector<Command> all;

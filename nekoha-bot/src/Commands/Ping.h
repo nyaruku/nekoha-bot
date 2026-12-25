@@ -1,5 +1,5 @@
 #pragma once
-#include "Command.h"
+#include "Core/Commands/Command.h"
 
 namespace Commands {
     inline const Command Ping = {
