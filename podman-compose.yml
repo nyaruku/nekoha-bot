@@ -22,7 +22,7 @@ services:
             context: ./nekoha-bot
             dockerfile: Dockerfile
         container_name: nekoha-bot
-        restart: on-failure
+        restart: always
         networks:
             - nekoha-bot-network
         depends_on:
