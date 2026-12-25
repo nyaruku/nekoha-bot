@@ -7,6 +7,10 @@
 #include "Commands/Profile.h"
 #include "Commands/Info.h"
 #include "Commands/Status.h"
+#include "Commands/Osu.h"
+#include "Commands/Taiko.h"
+#include "Commands/Ctb.h"
+#include "Commands/Mania.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -15,6 +19,10 @@ namespace Commands {
         Link,
         Profile,
         Info,
-        Status
+        Status,
+        Osu,
+        Taiko,
+        Ctb,
+        Mania
     };
 }
