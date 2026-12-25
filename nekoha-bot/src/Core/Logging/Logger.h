@@ -15,6 +15,7 @@ namespace Logger {
         inline const Style Database = {"Database", 120, 200, 120};
         inline const Style Discord = {"Discord", 88, 101, 242};
         inline const Style Fluxer = {"Fluxer", 200, 130, 255};
+        inline const Style Osu = {"osu!", 255, 102, 170};
         inline const Style Error = {"Error", 255, 80, 80};
     }
 

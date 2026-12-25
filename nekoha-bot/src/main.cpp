@@ -3,10 +3,12 @@
 #include "Bots/Fluxer/Bot.h"
 #include "Core/Database/Migrator.h"
 #include "Core/Logging/Logger.h"
+#include "Domain/Osu/Task/OsuAuthTask.h"
 
 int main() {
     try {
         Database::Migrator::run();
+        OsuAuthTask::start();
         Fluxer::start();
         Discord::start();
     } catch (const std::exception& e) {
