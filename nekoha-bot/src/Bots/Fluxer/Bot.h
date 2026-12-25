@@ -17,6 +17,13 @@ namespace Fluxer {
         context.reply = [&message](const std::string& text) {
             fluxer::send_message(message.channel_id, text);
         };
+        context.reply_embed = [&message](const Commands::Embed& embed) {
+            fluxer::Embed fluxer_embed;
+            fluxer_embed.title = embed.title;
+            fluxer_embed.description = embed.description;
+            fluxer_embed.color = embed.color;
+            fluxer::send_embed(message.channel_id, fluxer_embed);
+        };
         Commands::handle_classic(message.content, context);
     }
 

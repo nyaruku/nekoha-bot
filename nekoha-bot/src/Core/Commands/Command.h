@@ -12,11 +12,18 @@ namespace Commands {
         Misc
     };
 
+    struct Embed {
+        std::string title;
+        std::string description;
+        int color = 0xFF66AA;
+    };
+
     struct Context {
         std::string platform;
         std::string user_id;
         std::map<std::string, std::string> options;
         std::function<void(const std::string&)> reply;
+        std::function<void(const Embed&)> reply_embed;
     };
 
     struct Option {
