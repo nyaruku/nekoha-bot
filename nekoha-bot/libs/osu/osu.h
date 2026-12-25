@@ -44,9 +44,14 @@ namespace osu {
         );
     }
 
-    inline nlohmann::json get_user(const std::string& id_or_username) {
+    inline nlohmann::json get_user(const std::string& id_or_username, const std::string& mode) {
         const auto encoded = cpr::util::urlEncode(id_or_username);
-        const cpr::Response response = get("/users/" + std::string(encoded));
+        std::string path = "/users/" + std::string(encoded);
+        if (!mode.empty()) {
+            path += "/" + mode;
+        }
+
+        const cpr::Response response = get(path);
         if (response.status_code == 404) {
             return nullptr;
         }
