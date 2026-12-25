@@ -6,6 +6,7 @@
 #include "Commands/Ping.h"
 #include "Commands/Profile.h"
 #include "Commands/Info.h"
+#include "Commands/Status.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -13,6 +14,7 @@ namespace Commands {
         Ping,
         Link,
         Profile,
-        Info
+        Info,
+        Status
     };
 }
