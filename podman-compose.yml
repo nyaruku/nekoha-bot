@@ -22,6 +22,7 @@ services:
             context: ./nekoha-bot
             dockerfile: Dockerfile
         container_name: nekoha-bot
+        init: true
         restart: always
         networks:
             - nekoha-bot-network

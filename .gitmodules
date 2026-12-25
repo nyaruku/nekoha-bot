@@ -1,0 +1,6 @@
+[submodule "nekoha-bot/libs/ormpp"]
+	path = nekoha-bot/libs/ormpp
+	url = https://github.com/qicosmos/ormpp.git
+[submodule "nekoha-bot/libs/IXWebSocket"]
+	path = nekoha-bot/libs/IXWebSocket
+	url = https://github.com/machinezone/IXWebSocket.git

@@ -1,7 +1,17 @@
-#include <iostream>
+#include <exception>
+#include "Bots/Discord/Bot.h"
+#include "Bots/Fluxer/Bot.h"
+#include "Core/Database/Migrator.h"
+#include "Core/Logging/Logger.h"
 
-int main()
-{
-    std::cout << "Hello World\n";
+int main() {
+    try {
+        Database::Migrator::run();
+        Fluxer::start();
+        Discord::start();
+    } catch (const std::exception& e) {
+        Logger::log(Logger::Category::Error, e.what());
+        return 1;
+    }
     return 0;
 }
