@@ -12,5 +12,9 @@ option(USE_STATIC_LIB "Use static library" ON)
 set(USE_TLS ON)
 add_subdirectory(libs/IXWebSocket)
 
+set(CPR_USE_SYSTEM_CURL ON)
+set(BUILD_SHARED_LIBS OFF)
+add_subdirectory(libs/cpr)
+
 # Project-specific CMakeLists.txt
 add_subdirectory(src)

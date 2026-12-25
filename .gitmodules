@@ -4,3 +4,6 @@
 [submodule "nekoha-bot/libs/IXWebSocket"]
 	path = nekoha-bot/libs/IXWebSocket
 	url = https://github.com/machinezone/IXWebSocket.git
+[submodule "nekoha-bot/libs/cpr"]
+	path = nekoha-bot/libs/cpr
+	url = https://github.com/libcpr/cpr.git

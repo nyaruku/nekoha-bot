@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     g++ \
     gcc \
     libpq-dev \
+    libcurl4-openssl-dev \
     libssl-dev \
     zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -30,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     /libdpp.deb \
     libstdc++6 \
     libpq5 \
+    libcurl4t64 \
     libssl3t64 \
     zlib1g \
     ca-certificates \

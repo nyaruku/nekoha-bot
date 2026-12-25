@@ -11,4 +11,4 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 )
 target_compile_options(${PROJECT_NAME} PRIVATE -w)
 target_compile_definitions(${PROJECT_NAME} PRIVATE ORMPP_ENABLE_PG)
-target_link_libraries(${PROJECT_NAME} PRIVATE ${DPP_LIBRARY} PostgreSQL::PostgreSQL ixwebsocket)
+target_link_libraries(${PROJECT_NAME} PRIVATE ${DPP_LIBRARY} PostgreSQL::PostgreSQL ixwebsocket cpr::cpr)
