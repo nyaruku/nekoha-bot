@@ -20,7 +20,7 @@ namespace Commands {
             dpp::embed embed = create_embed();
             embed.title = "Commands";
             for (const auto& [group, names] : groups) {
-                embed.description += get_group_name(group) + ":" + names + "\n";
+                embed.description += "**" + get_group_name(group) + "**" + "\n" + names + "\n";
             }
             context.reply(embed);
         }
