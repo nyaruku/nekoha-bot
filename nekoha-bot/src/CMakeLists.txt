@@ -9,12 +9,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/libs/fluxer"
     "${CMAKE_SOURCE_DIR}/libs/osu"
+    "${CMAKE_SOURCE_DIR}/libs"
     "${CMAKE_SOURCE_DIR}/libs/ormpp"
     "${CMAKE_SOURCE_DIR}/libs/ormpp/ormpp"
 )
 target_precompile_headers(${PROJECT_NAME} PRIVATE
     <dpp/dpp.h>
-    <dpp/json.h>
+    <nlohmann/json.hpp>
     <cpr/cpr.h>
     <ixwebsocket/IXHttpClient.h>
     <ixwebsocket/IXWebSocket.h>

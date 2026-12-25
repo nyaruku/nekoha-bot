@@ -5,7 +5,7 @@
 #include <string>
 #include <thread>
 #include <vector>
-#include <dpp/json.h>
+#include <nlohmann/json.hpp>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXWebSocket.h>
 
@@ -52,7 +52,7 @@ namespace fluxer {
     inline std::string bot_token;
     inline ix::WebSocket websocket;
 
-    inline void create_message(const std::string& channel_id, const dpp::json& body) {
+    inline void create_message(const std::string& channel_id, const nlohmann::json& body) {
         const std::string url = std::string(API_URL) + "/channels/" + channel_id + "/messages";
 
         ix::HttpClient http;
@@ -75,7 +75,7 @@ namespace fluxer {
 
     inline void send_embed(const std::string& channel_id, const Embed& embed) {
         // fluxer rejects empty strings
-        dpp::json data = {{"color", embed.color}};
+        nlohmann::json data = {{"color", embed.color}};
         if (!embed.title.empty()) {
             data["title"] = embed.title;
         }
@@ -102,13 +102,13 @@ namespace fluxer {
             });
         }
 
-        dpp::json body;
+        nlohmann::json body;
         body["embeds"].push_back(data);
         create_message(channel_id, body);
     }
 
     inline void identify() {
-        const dpp::json payload = {
+        const nlohmann::json payload = {
             {"op", OP_IDENTIFY},
             {"d", {
                 {"token", bot_token},
@@ -118,7 +118,7 @@ namespace fluxer {
         websocket.send(payload.dump());
     }
 
-    inline void handle_payload(const dpp::json& payload) {
+    inline void handle_payload(const nlohmann::json& payload) {
         const int op = payload.at("op");
         if (op == OP_HELLO || op == OP_INVALID_SESSION) {
             identify();
@@ -129,11 +129,11 @@ namespace fluxer {
         }
 
         const std::string event = payload.at("t");
-        const dpp::json& data = payload.at("d");
+        const nlohmann::json& data = payload.at("d");
         if (event == "READY") {
             on_ready(data.at("user").at("username"));
         } else if (event == "MESSAGE_CREATE") {
-            const dpp::json& author = data.at("author");
+            const nlohmann::json& author = data.at("author");
             Message message;
             message.channel_id = data.at("channel_id");
             message.author_id = author.at("id");
@@ -146,7 +146,7 @@ namespace fluxer {
     inline void handle_socket(const ix::WebSocketMessage& message) {
         if (message.type == ix::WebSocketMessageType::Message) {
             try {
-                handle_payload(dpp::json::parse(message.str));
+                handle_payload(nlohmann::json::parse(message.str));
             } catch (const std::exception& e) {
                 on_error(e.what());
             }
