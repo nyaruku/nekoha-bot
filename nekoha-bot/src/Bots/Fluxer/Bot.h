@@ -25,6 +25,7 @@ namespace Fluxer {
     inline void start() {
         fluxer::on_ready = [](const std::string& username) {
             Logger::log(Logger::Category::Fluxer, "Logged in as " + username);
+            fluxer::set_status(Env::COMMAND_PREFIX + "help");
         };
         fluxer::on_error = [](const std::string& error) {
             Logger::log(Logger::Category::Error, "Fluxer: " + error);

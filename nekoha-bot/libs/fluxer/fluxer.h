@@ -24,6 +24,7 @@ namespace fluxer {
 
     inline constexpr int OP_DISPATCH = 0;
     inline constexpr int OP_IDENTIFY = 2;
+    inline constexpr int OP_PRESENCE_UPDATE = 3;
     inline constexpr int OP_INVALID_SESSION = 9;
     inline constexpr int OP_HELLO = 10;
 
@@ -61,6 +62,17 @@ namespace fluxer {
             {"d", {
                 {"token", bot_token},
                 {"properties", {{"os", ""}, {"browser", ""}, {"device", ""}}}
+            }}
+        };
+        websocket.send(payload.dump());
+    }
+
+    inline void set_status(const std::string& text) {
+        const nlohmann::json payload = {
+            {"op", OP_PRESENCE_UPDATE},
+            {"d", {
+                {"status", "online"},
+                {"custom_status", {{"text", text}}}
             }}
         };
         websocket.send(payload.dump());
