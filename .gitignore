@@ -1,0 +1,4 @@
+.env
+/nekoha-bot/src/Env.h
+!*.example
+/nekoha-db/postgres_data
