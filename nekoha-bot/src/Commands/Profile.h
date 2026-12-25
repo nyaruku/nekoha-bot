@@ -11,10 +11,14 @@ namespace Commands {
         .execute = [](const Context& context) {
             const UserModel user = UserRepository::find(context.platform, context.user_id);
             if (user.osu_username.empty()) {
-                context.reply("No osu! account linked yet, use the link command first.");
+                context.reply(create_embed().set_description("No osu! account linked yet, use the link command first."));
                 return;
             }
-            context.reply("https://osu.ppy.sh/users/@" + dpp::utility::url_encode(user.osu_username));
+
+            dpp::embed embed = create_embed();
+            embed.title = user.osu_username;
+            embed.description = "https://osu.ppy.sh/users/@" + dpp::utility::url_encode(user.osu_username);
+            context.reply(embed);
         }
     };
 }

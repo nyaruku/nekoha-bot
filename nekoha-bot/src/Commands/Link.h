@@ -17,12 +17,12 @@ namespace Commands {
 
             const std::string username = context.options.at("username");
             if (!std::regex_match(username, username_pattern)) {
-                context.reply("That is not a valid osu! username.");
+                context.reply(create_embed().set_description("That is not a valid osu! username."));
                 return;
             }
 
             UserRepository::save({context.platform, context.user_id, username});
-            context.reply("Linked to `" + username + "`.");
+            context.reply(create_embed().set_description("Linked to `" + username + "`."));
         }
     };
 }

@@ -17,11 +17,12 @@ namespace Commands {
                 groups[command.group] += " `" + command.name + "`";
             }
 
-            std::string text = "**Commands**";
+            dpp::embed embed = create_embed();
+            embed.title = "Commands";
             for (const auto& [group, names] : groups) {
-                text += "\n" + get_group_name(group) + ":" + names;
+                embed.description += get_group_name(group) + ":" + names + "\n";
             }
-            context.reply(text);
+            context.reply(embed);
         }
     };
 }
