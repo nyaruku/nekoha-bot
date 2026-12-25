@@ -9,11 +9,12 @@ namespace Commands {
         .description = "Show info about the bot",
         .group = Group::General,
         .execute = [](const Context& context) {
-            std::string text = "**nekoha-bot**";
-            text += "\nAn osu! bot for Discord and Fluxer.";
-            text += "\nUse `" + Env::COMMAND_PREFIX + "help` to see all commands.";
-            text += "\nGitHub: https://github.com/nyaruku/nekoha-bot";
-            context.reply(text);
+            Embed embed;
+            embed.title = "nekoha-bot";
+            embed.description = "An osu! bot for Discord and Fluxer.";
+            embed.description += "\nUse `" + Env::COMMAND_PREFIX + "help` to see all commands.";
+            embed.description += "\nGitHub: https://github.com/nyaruku/nekoha-bot";
+            context.reply_embed(embed);
         }
     };
 }
