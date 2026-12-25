@@ -3,11 +3,10 @@
 
 namespace Commands {
     inline const Command Ping = {
-        "ping",
-        "Check if the bot is alive",
-        Group::Misc,
-        {},
-        [](const Context& context) {
+        .name = "ping",
+        .description = "Check if the bot is alive",
+        .group = Group::Misc,
+        .execute = [](const Context& context) {
             context.reply("Pong!");
         }
     };

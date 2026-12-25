@@ -6,13 +6,13 @@
 
 namespace Commands {
     inline const Command Link = {
-        "link",
-        "Link your osu! account",
-        Group::Osu,
-        {
+        .name = "link",
+        .description = "Link your osu! account",
+        .group = Group::Osu,
+        .options = {
             {"username", "Your osu! username"}
         },
-        [](const Context& context) {
+        .execute = [](const Context& context) {
             static const std::regex username_pattern(R"([A-Za-z0-9_\[\] -]{2,15})");
 
             const std::string username = context.options.at("username");

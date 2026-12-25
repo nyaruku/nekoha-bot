@@ -8,11 +8,10 @@ namespace Commands {
     extern const std::vector<Command> all;
 
     inline const Command Help = {
-        "help",
-        "Show all commands",
-        Group::General,
-        {},
-        [](const Context& context) {
+        .name = "help",
+        .description = "Show all commands",
+        .group = Group::General,
+        .execute = [](const Context& context) {
             std::map<Group, std::string> groups;
             for (const Command& command : all) {
                 groups[command.group] += " `" + command.name + "`";
