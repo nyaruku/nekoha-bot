@@ -29,14 +29,6 @@ namespace Discord {
         cluster.global_bulk_command_create(slash_commands);
     }
 
-    inline dpp::message create_embed_message(const Commands::Embed& embed) {
-        dpp::embed discord_embed;
-        discord_embed.set_title(embed.title);
-        discord_embed.set_description(embed.description);
-        discord_embed.set_color(embed.color);
-        return dpp::message(discord_embed);
-    }
-
     inline void handle_slash(const dpp::slashcommand_t& event) {
         const Commands::Command* command = Commands::find(event.command.get_command_name());
         if (command == nullptr) {
@@ -46,11 +38,8 @@ namespace Discord {
         Commands::Context context;
         context.platform = "discord";
         context.user_id = event.command.get_issuing_user().id.str();
-        context.reply = [&event](const std::string& text) {
-            event.reply(text);
-        };
-        context.reply_embed = [&event](const Commands::Embed& embed) {
-            event.reply(create_embed_message(embed));
+        context.reply = [&event](const dpp::embed& embed) {
+            event.reply(dpp::message(embed));
         };
         for (const Commands::Option& option : command->options) {
             const dpp::command_value value = event.get_parameter(option.name);
@@ -67,11 +56,8 @@ namespace Discord {
         Commands::Context context;
         context.platform = "discord";
         context.user_id = event.msg.author.id.str();
-        context.reply = [&event](const std::string& text) {
-            event.reply(text);
-        };
-        context.reply_embed = [&event](const Commands::Embed& embed) {
-            event.reply(create_embed_message(embed));
+        context.reply = [&event](const dpp::embed& embed) {
+            event.reply(dpp::message(embed));
         };
         Commands::handle_classic(event.msg.content, context);
     }

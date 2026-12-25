@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <dpp/message.h>
 #include "Env.h"
 
 namespace Commands {
@@ -12,18 +13,11 @@ namespace Commands {
         Misc
     };
 
-    struct Embed {
-        std::string title;
-        std::string description;
-        int color = 0xFF66AA;
-    };
-
     struct Context {
         std::string platform;
         std::string user_id;
         std::map<std::string, std::string> options;
-        std::function<void(const std::string&)> reply;
-        std::function<void(const Embed&)> reply_embed;
+        std::function<void(const dpp::embed&)> reply;
     };
 
     struct Option {
@@ -38,6 +32,10 @@ namespace Commands {
         std::vector<Option> options;
         std::function<void(const Context&)> execute;
     };
+
+    inline dpp::embed create_embed() {
+        return dpp::embed().set_color(0xFF66AA);
+    }
 
     inline std::string get_group_name(const Group group) {
         switch (group) {

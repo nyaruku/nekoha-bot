@@ -4,7 +4,6 @@
 #include <functional>
 #include <string>
 #include <thread>
-#include <vector>
 #include <nlohmann/json.hpp>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -15,23 +14,6 @@ namespace fluxer {
         std::string author_id;
         bool author_is_bot;
         std::string content;
-    };
-
-    struct EmbedField {
-        std::string name;
-        std::string value;
-        bool is_inline = false;
-    };
-
-    struct Embed {
-        std::string title;
-        std::string url;
-        std::string description;
-        int color = 0;
-        std::string thumbnail_url;
-        std::string image_url;
-        std::string footer;
-        std::vector<EmbedField> fields;
     };
 
     inline constexpr const char* GATEWAY_URL = "wss://gateway.fluxer.com/?v=1&encoding=json";
@@ -71,40 +53,6 @@ namespace fluxer {
 
     inline void send_message(const std::string& channel_id, const std::string& text) {
         create_message(channel_id, {{"content", text}});
-    }
-
-    inline void send_embed(const std::string& channel_id, const Embed& embed) {
-        // fluxer rejects empty strings
-        nlohmann::json data = {{"color", embed.color}};
-        if (!embed.title.empty()) {
-            data["title"] = embed.title;
-        }
-        if (!embed.url.empty()) {
-            data["url"] = embed.url;
-        }
-        if (!embed.description.empty()) {
-            data["description"] = embed.description;
-        }
-        if (!embed.thumbnail_url.empty()) {
-            data["thumbnail"]["url"] = embed.thumbnail_url;
-        }
-        if (!embed.image_url.empty()) {
-            data["image"]["url"] = embed.image_url;
-        }
-        if (!embed.footer.empty()) {
-            data["footer"]["text"] = embed.footer;
-        }
-        for (const EmbedField& field : embed.fields) {
-            data["fields"].push_back({
-                {"name", field.name},
-                {"value", field.value},
-                {"inline", field.is_inline}
-            });
-        }
-
-        nlohmann::json body;
-        body["embeds"].push_back(data);
-        create_message(channel_id, body);
     }
 
     inline void identify() {

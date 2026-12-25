@@ -23,7 +23,7 @@ namespace Commands {
             command.execute(context);
         } catch (const std::exception& e) {
             Logger::log(Logger::Category::Error, "Command " + command.name + " failed: " + e.what());
-            context.reply("Something went wrong running that command.");
+            context.reply(create_embed().set_description("Something went wrong running that command."));
         }
     }
 
@@ -47,7 +47,7 @@ namespace Commands {
             return;
         }
         if (args.size() != command->options.size() + 1) {
-            context.reply("Usage: `" + get_usage(*command) + "`");
+            context.reply(create_embed().set_description("Usage: `" + get_usage(*command) + "`"));
             return;
         }
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <dpp/message.h>
 #include <fluxer.h>
 #include "Core/Commands/CommandHandler.h"
 #include "Core/Logging/Logger.h"
@@ -14,15 +15,9 @@ namespace Fluxer {
         Commands::Context context;
         context.platform = "fluxer";
         context.user_id = message.author_id;
-        context.reply = [&message](const std::string& text) {
-            fluxer::send_message(message.channel_id, text);
-        };
-        context.reply_embed = [&message](const Commands::Embed& embed) {
-            fluxer::Embed fluxer_embed;
-            fluxer_embed.title = embed.title;
-            fluxer_embed.description = embed.description;
-            fluxer_embed.color = embed.color;
-            fluxer::send_embed(message.channel_id, fluxer_embed);
+        context.reply = [&message](const dpp::embed& embed) {
+            const nlohmann::json json = dpp::message(embed).to_json();
+            fluxer::create_message(message.channel_id, {{"embeds", json.at("embeds")}});
         };
         Commands::handle_classic(message.content, context);
     }
