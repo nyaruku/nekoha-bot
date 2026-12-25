@@ -23,6 +23,7 @@ namespace Commands {
     struct Option {
         std::string name;
         std::string description;
+        bool required = true;
     };
 
     struct Command {
@@ -51,7 +52,11 @@ namespace Commands {
     inline std::string get_usage(const Command& command) {
         std::string usage = Env::COMMAND_PREFIX + command.name;
         for (const Option& option : command.options) {
-            usage += " <" + option.name + ">";
+            if (option.required) {
+                usage += " <" + option.name + ">";
+            } else {
+                usage += " [" + option.name + "]";
+            }
         }
         return usage;
     }

@@ -46,11 +46,12 @@ namespace Commands {
         if (command == nullptr) {
             return;
         }
-        if (args.size() != command->options.size() + 1) {
+        if (args.size() > command->options.size() + 1) {
             context.reply(create_embed().set_description("Usage: `" + get_usage(*command) + "`"));
             return;
         }
 
+        args.resize(command->options.size() + 1);
         for (size_t i = 0; i < command->options.size(); i++) {
             context.options[command->options[i].name] = args[i + 1];
         }
