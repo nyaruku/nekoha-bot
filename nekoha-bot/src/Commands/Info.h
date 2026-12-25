@@ -13,6 +13,9 @@ namespace Commands {
             embed.title = "nekoha-bot";
             embed.description = "An osu! bot for Discord and Fluxer.";
             embed.description += "\nUse `" + Env::COMMAND_PREFIX + "help` to see all commands.";
+            embed.description += "\nFluxer: " + "railgun#8472";
+            embed.description += "\nDiscord: " + "railgun_osu";
+            embed.description += "\nosu!: " + "Railgun_";
             embed.description += "\nGitHub: https://github.com/nyaruku/nekoha-bot";
             context.reply(embed);
         }
