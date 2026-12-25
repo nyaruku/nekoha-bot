@@ -5,12 +5,14 @@
 #include "Commands/Link.h"
 #include "Commands/Ping.h"
 #include "Commands/Profile.h"
+#include "Commands/Info.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
         Help,
         Ping,
         Link,
-        Profile
+        Profile,
+        Info
     };
 }
