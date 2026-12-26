@@ -7,6 +7,7 @@
 namespace osu {
     inline constexpr const char* TOKEN_URL = "https://osu.ppy.sh/oauth/token";
     inline constexpr const char* API_URL = "https://osu.ppy.sh/api/v2";
+    inline constexpr const char* OSU_FILE_URL = "https://osu.ppy.sh/osu/";
     inline constexpr int TIMEOUT_MS = 10000;
 
     inline std::string token;
@@ -57,5 +58,14 @@ namespace osu {
         }
         check_response(response);
         return nlohmann::json::parse(response.text);
+    }
+
+    inline std::string get_osu_file(const std::string& id) {
+        const cpr::Response response = cpr::Get(cpr::Url{OSU_FILE_URL + id}, cpr::Timeout{TIMEOUT_MS});
+        if (response.status_code == 404) {
+            return "";
+        }
+        check_response(response);
+        return response.text;
     }
 }

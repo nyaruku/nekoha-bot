@@ -31,4 +31,8 @@ namespace OsuService {
     inline nlohmann::json find_user_by_username(const std::string& username, const std::string& mode) {
         return find_user("@" + username, mode);
     }
+
+    inline std::string get_osu_file(const std::string& id) {
+        return osu::get_osu_file(id);
+    }
 }
