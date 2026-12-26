@@ -22,7 +22,7 @@ namespace Discord {
             dpp::slashcommand slash_command(command.name, command.description, cluster.me.id);
             for (const Commands::Option& option : command.options) {
                 slash_command.add_option(
-                    dpp::command_option(dpp::co_string, option.name, option.description, true)
+                    dpp::command_option(dpp::co_string, option.name, option.description, option.required)
                 );
             }
             slash_commands.push_back(slash_command);
