@@ -3,6 +3,7 @@
 #include <dpp/message.h>
 #include <fluxer.h>
 #include "Core/Commands/CommandHandler.h"
+#include "Core/Emotes/Emotes.h"
 #include "Core/Logging/Logger.h"
 #include "Env.h"
 
@@ -26,6 +27,7 @@ namespace Fluxer {
         fluxer::on_ready = [](const std::string& username) {
             Logger::log(Logger::Category::Fluxer, "Logged in as " + username);
             fluxer::set_status(Env::COMMAND_PREFIX + "help");
+            Emotes::sync_fluxer();
         };
         fluxer::on_error = [](const std::string& error) {
             Logger::log(Logger::Category::Error, "Fluxer: " + error);

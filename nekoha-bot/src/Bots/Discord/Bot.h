@@ -5,6 +5,7 @@
 #include <vector>
 #include <dpp/dpp.h>
 #include "Core/Commands/CommandHandler.h"
+#include "Core/Emotes/Emotes.h"
 #include "Core/Logging/Logger.h"
 #include "Env.h"
 
@@ -78,6 +79,7 @@ namespace Discord {
             cluster.set_presence(dpp::presence(dpp::ps_online, dpp::at_game, Env::COMMAND_PREFIX + "help"));
             if (dpp::run_once<struct register_slash_commands>()) {
                 register_commands(cluster);
+                Emotes::sync_discord(cluster);
             }
         });
 
