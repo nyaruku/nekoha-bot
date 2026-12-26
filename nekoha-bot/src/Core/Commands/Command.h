@@ -18,8 +18,7 @@ namespace Commands {
         std::string platform;
         std::string user_id;
         std::string channel_id;
-        std::string message_id;
-        std::string reply_id;
+        std::string reply_text;
         std::map<std::string, std::string> options;
         std::function<void(const dpp::embed&)> reply;
         std::function<void(const Pagination::Pages&)> reply_pages;

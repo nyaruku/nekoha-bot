@@ -113,10 +113,8 @@ namespace Discord {
         context.platform = "discord";
         context.user_id = event.msg.author.id.str();
         context.channel_id = event.msg.channel_id.str();
-        context.message_id = event.msg.id.str();
-        if (!event.msg.message_reference.message_id.empty()) {
-            context.reply_id = event.msg.message_reference.message_id.str();
-        }
+        const nlohmann::json raw = nlohmann::json::parse(event.raw_event);
+        context.reply_text = Commands::get_message_text(raw.at("d").value("referenced_message", nlohmann::json()));
         context.reply = [&event](const dpp::embed& embed) {
             event.reply(dpp::message(embed));
         };
