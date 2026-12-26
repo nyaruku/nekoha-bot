@@ -47,6 +47,7 @@ namespace Fluxer {
         dpp::embed embed;
         if (Pagination::turn("fluxer", reaction.message_id, reaction.user_id, reaction.emoji, embed)) {
             fluxer::edit_message(reaction.channel_id, reaction.message_id, create_body(embed));
+            fluxer::remove_reaction(reaction.channel_id, reaction.message_id, reaction.emoji, reaction.user_id);
         }
     }
 

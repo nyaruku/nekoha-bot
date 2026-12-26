@@ -90,6 +90,12 @@ namespace fluxer {
         send_request("PUT", path, "");
     }
 
+    inline void remove_reaction(const std::string& channel_id, const std::string& message_id, const std::string& emoji, const std::string& user_id) {
+        const std::string encoded = ix::HttpClient().urlEncode(emoji);
+        const std::string path = "/channels/" + channel_id + "/messages/" + message_id + "/reactions/" + encoded + "/" + user_id;
+        send_request("DELETE", path, "");
+    }
+
     inline void identify() {
         const nlohmann::json payload = {
             {"op", Opcode::Identify},
@@ -148,7 +154,7 @@ namespace fluxer {
             on_ready(data.at("user").at("username"));
         } else if (event == "MESSAGE_CREATE") {
             on_message(parse_message(data));
-        } else if (event == "MESSAGE_REACTION_ADD" || event == "MESSAGE_REACTION_REMOVE") {
+        } else if (event == "MESSAGE_REACTION_ADD") {
             on_reaction(parse_reaction(data));
         }
     }
