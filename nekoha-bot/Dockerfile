@@ -39,5 +39,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY --from=builder /nekoha-bot .
+COPY emotes ./emotes
 
 CMD ["./nekoha-bot"]
