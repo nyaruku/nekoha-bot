@@ -25,6 +25,8 @@ services:
         init: true
         restart: always
         network_mode: host
+        volumes:
+            - /etc/gai.conf:/etc/gai.conf:ro
 
 networks:
     nekoha-bot-network:
