@@ -3,6 +3,7 @@
 #include <regex>
 #include <string>
 #include "Core/Commands/Command.h"
+#include "Core/Emotes/Emotes.h"
 #include "Domain/Osu/Service/OsuService.h"
 #include "Domain/User/Repository/UserRepository.h"
 
@@ -26,12 +27,11 @@ namespace Commands {
         return "#" + format_number(rank);
     }
 
-    inline std::string format_grades(const nlohmann::json& grades) {
-        std::string text = "SSH " + format_number(grades.at("ssh"));
-        text += " | SS " + format_number(grades.at("ss"));
-        text += " | SH " + format_number(grades.at("sh"));
-        text += " | S " + format_number(grades.at("s"));
-        text += " | A " + format_number(grades.at("a"));
+    inline std::string format_grades(const nlohmann::json& grades, const std::string& platform) {
+        std::string text;
+        for (const std::string grade : {"ssh", "ss", "sh", "s", "a"}) {
+            text += Emotes::get(platform, "grade_" + grade) + " " + format_number(grades.at(grade)) + " ";
+        }
         return text;
     }
 
@@ -43,7 +43,11 @@ namespace Commands {
         return format_rank(peak.at("rank")) + " (" + date.substr(0, 7) + ")";
     }
 
-    inline dpp::embed create_profile_embed(const nlohmann::json& user, const std::string& mode) {
+    inline dpp::embed create_profile_embed(
+        const nlohmann::json& user,
+        const std::string& mode,
+        const std::string& platform
+    ) {
         const std::string id = user.at("id").dump();
         const std::string username = user.at("username");
         const std::string country = user.at("country").at("code");
@@ -72,7 +76,7 @@ namespace Commands {
 
         dpp::embed embed = create_embed();
         embed.set_author(header, profile_url, flag_url);
-        embed.set_description("Mode: " + mode);
+        embed.set_description(Emotes::get(platform, "mode_" + mode) + " " + mode);
         embed.set_thumbnail("https://a.ppy.sh/" + id);
         embed.add_field("Peak rank", format_peak_rank(user.at("rank_highest")), true);
         embed.add_field("Accuracy", std::format("{:.2f}%", accuracy * 100), true);
@@ -89,7 +93,7 @@ namespace Commands {
         embed.add_field("Play count / time", format_number(play_count) + " / " + format_number(play_hours) + "h", true);
         embed.add_field("Replays watched", format_number(statistics.at("replays_watched_by_others")), true);
         embed.add_field("Joined", join_date.substr(0, 10), true);
-        embed.add_field("Grades", format_grades(statistics.at("grade_counts")));
+        embed.add_field("Grades", format_grades(statistics.at("grade_counts"), platform));
         return embed;
     }
 
@@ -117,7 +121,7 @@ namespace Commands {
         if (mode.empty()) {
             mode = user.at("playmode");
         }
-        context.reply(create_profile_embed(user, mode));
+        context.reply(create_profile_embed(user, mode, context.platform));
     }
 
     inline const Command Profile = {
