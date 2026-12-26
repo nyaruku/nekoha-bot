@@ -5,6 +5,7 @@
 #include <vector>
 #include <dpp/message.h>
 #include "Env.h"
+#include "Pagination.h"
 
 namespace Commands {
     enum class Group {
@@ -18,6 +19,7 @@ namespace Commands {
         std::string user_id;
         std::map<std::string, std::string> options;
         std::function<void(const dpp::embed&)> reply;
+        std::function<void(const Pagination::Pages&)> reply_pages;
     };
 
     struct Option {

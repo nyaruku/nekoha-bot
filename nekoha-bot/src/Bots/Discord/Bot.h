@@ -30,6 +30,48 @@ namespace Discord {
         cluster.global_bulk_command_create(slash_commands);
     }
 
+    inline dpp::component create_button(const std::string& emoji) {
+        dpp::component button;
+        button.set_type(dpp::cot_button);
+        button.set_style(dpp::cos_secondary);
+        button.set_emoji(emoji);
+        button.set_id(emoji);
+        return button;
+    }
+
+    inline dpp::message create_page_message(const dpp::embed& embed) {
+        dpp::component row;
+        for (const std::string& emoji : Pagination::BUTTONS) {
+            row.add_component(create_button(emoji));
+        }
+
+        dpp::message message(embed);
+        message.add_component(row);
+        return message;
+    }
+
+    inline void start_pages(const dpp::confirmation_callback_t& event, const Pagination::Pages& pages) {
+        if (event.is_error()) {
+            Logger::log(Logger::Category::Error, "Discord: " + event.get_error().message);
+            return;
+        }
+        const dpp::message message = event.get<dpp::message>();
+        Pagination::add("discord", message.id.str(), pages);
+    }
+
+    inline void handle_button(const dpp::button_click_t& event) {
+        const std::string message_id = event.command.msg.id.str();
+        const std::string user_id = event.command.get_issuing_user().id.str();
+
+        dpp::embed embed;
+        if (Pagination::turn("discord", message_id, user_id, event.custom_id, embed)) {
+            event.reply(dpp::ir_update_message, create_page_message(embed));
+        } else {
+            // discord shows "interaction failed" if we don't answer
+            event.reply(dpp::ir_deferred_update_message, dpp::message());
+        }
+    }
+
     inline void handle_slash(const dpp::slashcommand_t& event) {
         const Commands::Command* command = Commands::find(event.command.get_command_name());
         if (command == nullptr) {
@@ -41,6 +83,14 @@ namespace Discord {
         context.user_id = event.command.get_issuing_user().id.str();
         context.reply = [&event](const dpp::embed& embed) {
             event.reply(dpp::message(embed));
+        };
+        context.reply_pages = [&event](const Pagination::Pages& pages) {
+            const dpp::message message = create_page_message(pages.create(pages.current));
+            event.reply(message, [event, pages](const dpp::confirmation_callback_t&) {
+                event.get_original_response([pages](const dpp::confirmation_callback_t& response) {
+                    start_pages(response, pages);
+                });
+            });
         };
         for (const Commands::Option& option : command->options) {
             const dpp::command_value value = event.get_parameter(option.name);
@@ -59,6 +109,12 @@ namespace Discord {
         context.user_id = event.msg.author.id.str();
         context.reply = [&event](const dpp::embed& embed) {
             event.reply(dpp::message(embed));
+        };
+        context.reply_pages = [&event](const Pagination::Pages& pages) {
+            const dpp::message message = create_page_message(pages.create(pages.current));
+            event.reply(message, false, [pages](const dpp::confirmation_callback_t& response) {
+                start_pages(response, pages);
+            });
         };
         Commands::handle_classic(event.msg.content, context);
     }
@@ -89,6 +145,10 @@ namespace Discord {
 
         cluster.on_message_create([](const dpp::message_create_t& event) {
             handle_message(event);
+        });
+
+        cluster.on_button_click([](const dpp::button_click_t& event) {
+            handle_button(event);
         });
 
         cluster.start(dpp::st_wait);

@@ -8,6 +8,11 @@
 #include "Env.h"
 
 namespace Fluxer {
+    inline nlohmann::json create_body(const dpp::embed& embed) {
+        const nlohmann::json json = dpp::message(embed).to_json();
+        return {{"embeds", json.at("embeds")}};
+    }
+
     inline void handle_message(const fluxer::Message& message) {
         if (message.author_is_bot) {
             return;
@@ -17,10 +22,26 @@ namespace Fluxer {
         context.platform = "fluxer";
         context.user_id = message.author_id;
         context.reply = [&message](const dpp::embed& embed) {
-            const nlohmann::json json = dpp::message(embed).to_json();
-            fluxer::create_message(message.channel_id, {{"embeds", json.at("embeds")}});
+            fluxer::create_message(message.channel_id, create_body(embed));
+        };
+        context.reply_pages = [&message](const Pagination::Pages& pages) {
+            const dpp::embed embed = pages.create(pages.current);
+            const std::string message_id = fluxer::create_message(message.channel_id, create_body(embed));
+            if (!message_id.empty()) {
+                Pagination::add("fluxer", message_id, pages);
+                for (const std::string& emoji : Pagination::BUTTONS) {
+                    fluxer::add_reaction(message.channel_id, message_id, emoji);
+                }
+            }
         };
         Commands::handle_classic(message.content, context);
+    }
+
+    inline void handle_reaction(const fluxer::Reaction& reaction) {
+        dpp::embed embed;
+        if (Pagination::turn("fluxer", reaction.message_id, reaction.user_id, reaction.emoji, embed)) {
+            fluxer::edit_message(reaction.channel_id, reaction.message_id, create_body(embed));
+        }
     }
 
     inline void start() {
@@ -34,6 +55,9 @@ namespace Fluxer {
         };
         fluxer::on_message = [](const fluxer::Message& message) {
             handle_message(message);
+        };
+        fluxer::on_reaction = [](const fluxer::Reaction& reaction) {
+            handle_reaction(reaction);
         };
         fluxer::start(Env::FLUXER_BOT_TOKEN);
     }
