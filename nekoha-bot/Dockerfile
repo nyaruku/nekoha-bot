@@ -1,3 +1,12 @@
+FROM docker.io/library/rust:1-slim-trixie AS rosu
+
+WORKDIR /src/libs
+COPY libs/rosu-pp ./rosu-pp
+COPY libs/rosu-pp-ffi ./rosu-pp-ffi
+RUN cargo build --release \
+    --manifest-path rosu-pp-ffi/Cargo.toml \
+    --config 'patch.crates-io.rosu-pp.path="rosu-pp"'
+
 FROM debian:trixie-slim AS builder
 
 ADD --checksum=sha256:bb3ed4431c9d8e443e95765c6131a7376e4de3058854805d84e88a3e08fee0df \
@@ -17,6 +26,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /src
 COPY . .
+COPY --from=rosu /src/libs/rosu-pp-ffi/target/release/librosu_pp_ffi.a libs/rosu-pp-ffi/target/release/
 
 RUN --mount=type=cache,id=nekoha-bot-build,target=/src/out \
     bash release.sh configure \

@@ -7,3 +7,9 @@
 [submodule "nekoha-bot/libs/cpr"]
 	path = nekoha-bot/libs/cpr
 	url = https://github.com/libcpr/cpr.git
+[submodule "nekoha-bot/libs/rosu-pp"]
+	path = nekoha-bot/libs/rosu-pp
+	url = https://github.com/MaxOhn/rosu-pp.git
+[submodule "nekoha-bot/libs/rosu-pp-ffi"]
+	path = nekoha-bot/libs/rosu-pp-ffi
+	url = https://github.com/MaxOhn/rosu-pp-ffi.git
