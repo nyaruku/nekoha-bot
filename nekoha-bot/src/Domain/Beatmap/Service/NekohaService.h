@@ -5,7 +5,8 @@
 #include <nlohmann/json.hpp>
 
 namespace NekohaService {
-    inline constexpr const char* BASE_URL = "https://mirror.nekoha.moe/api";
+    // inline constexpr const char* BASE_URL = "https://mirror.nekoha.moe/api";
+    inline constexpr const char* BASE_URL = "http://127.0.0.1:30727/api";
     inline constexpr int TIMEOUT_MS = 10000;
 
     inline std::string get(const std::string& path) {
