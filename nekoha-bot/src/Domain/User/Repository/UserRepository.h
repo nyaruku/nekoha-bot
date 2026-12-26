@@ -1,6 +1,7 @@
 #pragma once
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <vector>
 #include "Core/Database/Connection.h"
 #include "Domain/User/Model/UserModel.h"
@@ -23,5 +24,15 @@ namespace UserRepository {
             return {};
         }
         return users.front();
+    }
+
+    inline std::string count(const std::string& platform) {
+        const std::vector<std::tuple<std::string>> rows = Database::run([&platform](Database::Client& client) {
+            return client.query_s<std::tuple<std::string>>(
+                "SELECT count(*)::text FROM users WHERE platform = $1",
+                platform
+            );
+        });
+        return std::get<0>(rows.front());
     }
 }

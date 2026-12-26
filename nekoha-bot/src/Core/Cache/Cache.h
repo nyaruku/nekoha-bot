@@ -37,6 +37,20 @@ namespace Cache {
         }
     }
 
+    inline std::string count() {
+        const std::vector<std::tuple<std::string>> rows = Database::run([](Database::Client& client) {
+            return client.query_s<std::tuple<std::string>>("SELECT count(*)::text FROM cache");
+        });
+        return std::get<0>(rows.front());
+    }
+
+    inline std::string get_size() {
+        const std::vector<std::tuple<std::string>> rows = Database::run([](Database::Client& client) {
+            return client.query_s<std::tuple<std::string>>("SELECT pg_size_pretty(pg_total_relation_size('cache'))");
+        });
+        return std::get<0>(rows.front());
+    }
+
     inline void delete_expired() {
         const bool deleted = Database::run([](Database::Client& client) {
             return client.execute("DELETE FROM cache WHERE expires_at <= now()");

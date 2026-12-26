@@ -1,7 +1,9 @@
 #pragma once
 #include <chrono>
 #include <string>
+#include "Core/Cache/Cache.h"
 #include "Core/Commands/Command.h"
+#include "Domain/User/Repository/UserRepository.h"
 
 namespace Commands {
     inline const std::chrono::steady_clock::time_point START_TIME = std::chrono::steady_clock::now();
@@ -22,7 +24,11 @@ namespace Commands {
         .execute = [](const Context& context) {
             dpp::embed embed = create_embed();
             embed.title = "Status";
-            embed.description = "Uptime: " + get_uptime();
+            std::string text = "Uptime: " + get_uptime() + "\n";
+            text += "Cache: " + Cache::count() + " entries, " + Cache::get_size() + "\n";
+            text += "Discord users: " + UserRepository::count("discord") + "\n";
+            text += "Fluxer users: " + UserRepository::count("fluxer");
+            embed.description = text;
             context.reply(embed);
         }
     };
