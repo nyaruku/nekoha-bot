@@ -60,6 +60,12 @@ namespace osu {
         return nlohmann::json::parse(response.text);
     }
 
+    inline nlohmann::json get_most_played(const std::string& user_id) {
+        const cpr::Response response = get("/users/" + user_id + "/beatmapsets/most_played?limit=100");
+        check_response(response);
+        return nlohmann::json::parse(response.text);
+    }
+
     inline std::string get_osu_file(const std::string& id) {
         const cpr::Response response = cpr::Get(cpr::Url{OSU_FILE_URL + id}, cpr::Timeout{TIMEOUT_MS});
         if (response.status_code == 404) {

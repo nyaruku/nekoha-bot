@@ -32,6 +32,16 @@ namespace OsuService {
         return find_user("@" + username, mode);
     }
 
+    inline nlohmann::json get_most_played(const std::string& user_id) {
+        const std::string key = "/users/" + user_id + "/beatmapsets/most_played";
+        nlohmann::json most_played = Cache::get(key);
+        if (most_played.is_null()) {
+            most_played = osu::get_most_played(user_id);
+            Cache::set(key, most_played, USER_CACHE_TIME);
+        }
+        return most_played;
+    }
+
     inline std::string get_osu_file(const std::string& id) {
         return osu::get_osu_file(id);
     }
