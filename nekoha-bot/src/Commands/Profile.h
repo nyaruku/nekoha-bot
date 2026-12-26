@@ -1,12 +1,10 @@
 #pragma once
 #include <format>
-#include <regex>
 #include <string>
 #include "Core/Commands/Command.h"
 #include "Core/Helper.h"
 #include "Core/Emotes/Emotes.h"
 #include "Domain/Osu/Service/OsuService.h"
-#include "Domain/User/Repository/UserRepository.h"
 
 namespace Commands {
     inline dpp::embed create_profile_embed(
@@ -64,15 +62,7 @@ namespace Commands {
     }
 
     inline void reply_profile(const Context& context, std::string username, std::string mode) {
-        static const std::regex mention_pattern(R"(<@!?(\d+)>)");
-        std::smatch mention;
-
-        if (username.empty()) {
-            username = UserRepository::find(context.platform, context.user_id).osu_username;
-        } else if (std::regex_match(username, mention, mention_pattern)) {
-            const std::string user_id = mention[1];
-            username = UserRepository::find(context.platform, user_id).osu_username;
-        }
+        username = get_osu_username(context, username);
         if (username.empty()) {
             context.reply(create_embed().set_description("No osu! account linked yet, use the link command first."));
             return;

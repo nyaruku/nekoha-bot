@@ -12,6 +12,7 @@
 #include "Commands/Ctb.h"
 #include "Commands/Mania.h"
 #include "Commands/Map.h"
+#include "Commands/MostPlayed.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -25,6 +26,7 @@ namespace Commands {
         Taiko,
         Ctb,
         Mania,
-        Map
+        Map,
+        MostPlayed
     };
 }

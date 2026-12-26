@@ -4,12 +4,29 @@
 #include <format>
 #include <iomanip>
 #include <map>
+#include <regex>
 #include <sstream>
 #include <string>
 #include <nlohmann/json.hpp>
+#include "Core/Commands/Command.h"
 #include "Core/Emotes/Emotes.h"
+#include "Domain/User/Repository/UserRepository.h"
 
 namespace Commands {
+    inline std::string get_osu_username(const Context& context, const std::string& input) {
+        static const std::regex mention_pattern(R"(<@!?(\d+)>)");
+        std::smatch mention;
+
+        if (input.empty()) {
+            return UserRepository::find(context.platform, context.user_id).osu_username;
+        }
+        if (std::regex_match(input, mention, mention_pattern)) {
+            const std::string user_id = mention[1];
+            return UserRepository::find(context.platform, user_id).osu_username;
+        }
+        return input;
+    }
+
     inline std::string capitalize(std::string text) {
         if (!text.empty()) {
             text[0] = std::toupper(text[0]);
