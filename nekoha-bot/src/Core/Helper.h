@@ -1,11 +1,41 @@
 #pragma once
+#include <cctype>
+#include <ctime>
 #include <format>
+#include <iomanip>
 #include <map>
+#include <sstream>
 #include <string>
 #include <nlohmann/json.hpp>
 #include "Core/Emotes/Emotes.h"
 
 namespace Commands {
+    inline std::string capitalize(std::string text) {
+        if (!text.empty()) {
+            text[0] = std::toupper(text[0]);
+        }
+        return text;
+    }
+
+    inline std::string get_message_text(const nlohmann::json& message) {
+        if (!message.is_object()) {
+            return "";
+        }
+
+        std::string text = message.value("content", "");
+        for (const nlohmann::json& embed : message.value("embeds", nlohmann::json::array())) {
+            text += " " + embed.value("url", "");
+        }
+        return text;
+    }
+
+    inline time_t parse_time(const std::string& text) {
+        std::tm time = {};
+        std::istringstream stream(text);
+        stream >> std::get_time(&time, "%Y-%m-%dT%H:%M:%S");
+        return timegm(&time);
+    }
+
     inline std::string format_number(const nlohmann::json& number) {
         if (number.is_null()) {
             return "-";
@@ -39,5 +69,24 @@ namespace Commands {
         }
         const std::string date = peak.at("updated_at");
         return format_rank(peak.at("rank")) + " (" + date.substr(0, 7) + ")";
+    }
+    inline std::string format_length(const int seconds) {
+        return std::format("{}:{:02}", seconds / 60, seconds % 60);
+    }
+
+    inline std::string format_pp(const std::map<int, double>& results) {
+        if (results.empty()) {
+            return "-";
+        }
+
+        std::string text;
+        for (const auto& [accuracy, pp] : results) {
+            text += std::format("{}%: `{:.2f}pp`\n", accuracy, pp);
+        }
+        return text;
+    }
+
+    inline std::string format_code(const std::string& text) {
+        return "`" + text + "`";
     }
 }

@@ -11,6 +11,7 @@
 #include "Commands/Taiko.h"
 #include "Commands/Ctb.h"
 #include "Commands/Mania.h"
+#include "Commands/Map.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -23,6 +24,7 @@ namespace Commands {
         Osu,
         Taiko,
         Ctb,
-        Mania
+        Mania,
+        Map
     };
 }

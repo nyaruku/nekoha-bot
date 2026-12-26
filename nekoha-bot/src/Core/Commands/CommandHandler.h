@@ -28,6 +28,7 @@ namespace Commands {
     }
 
     inline void handle_classic(const std::string& content, Context context) {
+        remember_map_link(context, content);
         if (!content.starts_with(Env::COMMAND_PREFIX)) {
             return;
         }
