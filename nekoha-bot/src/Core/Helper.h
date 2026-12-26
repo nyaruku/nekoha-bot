@@ -86,6 +86,15 @@ namespace Commands {
         return text;
     }
 
+    inline std::string format_decimal(const double value) {
+        std::string text = std::format("{:.2f}", value);
+        text.erase(text.find_last_not_of('0') + 1);
+        if (text.back() == '.') {
+            text.pop_back();
+        }
+        return text;
+    }
+
     inline std::string format_code(const std::string& text) {
         return "`" + text + "`";
     }

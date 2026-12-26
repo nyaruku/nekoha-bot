@@ -59,7 +59,8 @@ namespace Commands {
     inline dpp::embed create_map_embed(
         const nlohmann::json& set,
         const nlohmann::json& map,
-        const std::map<int, double>& pp,
+        const RosuService::Attributes& attributes,
+        const std::string& mods,
         const std::string& platform,
         const int page,
         const int count
@@ -71,7 +72,20 @@ namespace Commands {
         const std::string mode = map.at("mode");
         const std::string map_status = map.at("status");
         const std::string cover = set.at("covers").at("cover");
-        const double stars = map.at("difficulty_rating");
+        double stars = map.at("difficulty_rating");
+        double cs = map.at("cs");
+        double ar = map.at("ar");
+        double od = map.at("accuracy");
+        double hp = map.at("drain");
+        if (!attributes.pp.empty()) {
+            stars = attributes.stars;
+            cs = attributes.cs;
+            ar = attributes.ar;
+            od = attributes.od;
+            hp = attributes.hp;
+        }
+        const double bpm = map.at("bpm").get<double>() * attributes.clock_rate;
+        const int length = map.at("total_length").get<int>() / attributes.clock_rate;
 
         const std::string download_url = std::string(NekohaService::PUBLIC_URL) + "/d/" + set.at("id").dump();
         const std::string map_preview_url = "https://preview.tryz.id.vn/?b=" + map.at("id").dump();
@@ -79,29 +93,33 @@ namespace Commands {
         std::string text = Emotes::get(platform, "mode_" + mode) + " " + Emotes::get(platform, "star") + " ";
         text += format_code(std::format("{:.2f}", stars)) + " | " + capitalize(map_status);
         text += " | mapped by " + creator + "\n";
-        text += Emotes::get(platform, "map_length") + " " + format_code(format_length(map.at("total_length"))) + " ";
-        text += Emotes::get(platform, "map_bpm") + " " + format_code(map.at("bpm").dump()) + " ";
+        text += Emotes::get(platform, "map_length") + " " + format_code(format_length(length)) + " ";
+        text += Emotes::get(platform, "map_bpm") + " " + format_code(format_decimal(bpm)) + " ";
         text += Emotes::get(platform, "map_circles") + " " + format_code(format_number(map.at("count_circles"))) + " ";
         text += Emotes::get(platform, "map_sliders") + " " + format_code(format_number(map.at("count_sliders"))) + "\n";
         text += "[Song preview](" + get_song_preview(set) + ") | ";
         text += "[Map preview](" + map_preview_url + ")";
 
-        std::string difficulty = "CS: " + format_code(map.at("cs").dump()) + "\n";
-        difficulty += "AR: " + format_code(map.at("ar").dump()) + "\n";
-        difficulty += "OD: " + format_code(map.at("accuracy").dump()) + "\n";
-        difficulty += "HP: " + format_code(map.at("drain").dump());
+        std::string difficulty = "CS: " + format_code(format_decimal(cs)) + "\n";
+        difficulty += "AR: " + format_code(format_decimal(ar)) + "\n";
+        difficulty += "OD: " + format_code(format_decimal(od)) + "\n";
+        difficulty += "HP: " + format_code(format_decimal(hp));
 
         std::string stats = "Max combo: " + format_code(format_number(map.at("max_combo")) + "x") + "\n";
         stats += "Plays: " + format_code(format_number(map.at("playcount"))) + "\n";
         stats += "Favourites: " + format_code(format_number(set.at("favourite_count")));
 
         dpp::embed embed = create_embed();
-        embed.set_title(artist + " - " + title + " [" + version + "]");
+        std::string embed_title = artist + " - " + title + " [" + version + "]";
+        if (!mods.empty()) {
+            embed_title += " +" + mods;
+        }
+        embed.set_title(embed_title);
         embed.set_url("https://osu.ppy.sh/beatmaps/" + map.at("id").dump());
         embed.set_description(text);
         embed.set_image(cover);
         embed.add_field("Difficulty", difficulty, true);
-        embed.add_field("PP", format_pp(pp), true);
+        embed.add_field("PP", format_pp(attributes.pp), true);
         embed.add_field("Stats", stats, true);
         embed.add_field("Download", "[nekoha](" + download_url + ")", true);
 
@@ -117,7 +135,7 @@ namespace Commands {
         return embed;
     }
 
-    inline void reply_map(const Context& context, const nlohmann::json& set, const std::string& map_id) {
+    inline void reply_map(const Context& context, const nlohmann::json& set, const std::string& map_id, const std::string& mods) {
         std::vector<nlohmann::json> maps = set.at("beatmaps");
         std::sort(maps.begin(), maps.end(), [](const nlohmann::json& a, const nlohmann::json& b) {
             return a.at("difficulty_rating") < b.at("difficulty_rating");
@@ -134,10 +152,11 @@ namespace Commands {
         }
 
         const std::string platform = context.platform;
-        pages.create = [set, maps, platform](const int page) {
+        pages.create = [set, maps, mods, platform](const int page) {
             const nlohmann::json& map = maps[page];
-            const std::map<int, double> pp = RosuService::get_pp(map.at("id").dump(), map.at("checksum"));
-            return create_map_embed(set, map, pp, platform, page, maps.size());
+            const std::string id = map.at("id").dump();
+            const RosuService::Attributes attributes = RosuService::get_attributes(id, map.at("checksum"), mods);
+            return create_map_embed(set, map, attributes, mods, platform, page, maps.size());
         };
 
         if (pages.count == 1) {
@@ -152,13 +171,25 @@ namespace Commands {
         .description = "Show the data of a beatmap",
         .group = Group::Osu,
         .options = {
-            {"map", "Beatmap ID or link, leave empty for the last link in this channel", false}
+            {"map", "Beatmap ID or link, leave empty for the last link in this channel", false},
+            {"mods", "Mods like +HDDT", false}
         },
         .execute = [](const Context& context) {
             // 75, /beatmaps/75, /b/75 or /beatmapsets/1#osu/75
             static const std::regex map_pattern(R"((?:^|/beatmaps/|/b/|#\w+/)(\d+))");
             static const std::regex set_pattern(R"((?:/beatmapsets/|/s/)(\d+))");
             std::string input = context.options.at("map");
+            std::string mods_input = context.options.at("mods");
+            if (input.starts_with("+")) {
+                mods_input = input;
+                input = "";
+            }
+            if (mods_input.starts_with("+")) {
+                mods_input = mods_input.substr(1);
+            }
+
+            const std::string mods = RosuService::clean_mods(mods_input);
+
             if (input.empty()) {
                 input = get_map_link(context);
             }
@@ -187,7 +218,7 @@ namespace Commands {
                 context.reply(create_embed().set_description("Could not find that beatmap."));
                 return;
             }
-            reply_map(context, set, map_id);
+            reply_map(context, set, map_id, mods);
         }
     };
 }
