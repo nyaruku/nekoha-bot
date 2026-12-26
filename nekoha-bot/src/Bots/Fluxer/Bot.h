@@ -9,8 +9,12 @@
 
 namespace Fluxer {
     inline nlohmann::json create_body(const dpp::embed& embed) {
-        const nlohmann::json json = dpp::message(embed).to_json();
-        return {{"embeds", json.at("embeds")}};
+        nlohmann::json embeds = dpp::message(embed).to_json().at("embeds");
+        // fluxer rejects empty strings
+        if (embeds[0].contains("footer") && embeds[0]["footer"].value("icon_url", "").empty()) {
+            embeds[0]["footer"].erase("icon_url");
+        }
+        return {{"embeds", embeds}};
     }
 
     inline void handle_message(const fluxer::Message& message) {
