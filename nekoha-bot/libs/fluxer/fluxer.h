@@ -16,28 +16,41 @@ namespace fluxer {
         std::string content;
     };
 
+    struct Reaction {
+        std::string channel_id;
+        std::string message_id;
+        std::string user_id;
+        std::string emoji;
+    };
+
+    enum class Opcode {
+        Dispatch = 0,
+        Heartbeat = 1,
+        Identify = 2,
+        PresenceUpdate = 3,
+        InvalidSession = 9,
+        Hello = 10
+    };
+    
     inline constexpr const char* GATEWAY_URL = "wss://gateway.fluxer.com/?v=1&encoding=json";
     inline constexpr const char* API_URL = "https://fluxer.com/api/v1";
     inline constexpr int HEARTBEAT_SECONDS = 30;
     inline constexpr int HTTP_TIMEOUT_SECONDS = 10;
     inline constexpr std::chrono::seconds RECONNECT_DELAY{10};
-
-    inline constexpr int OP_DISPATCH = 0;
-    inline constexpr int OP_IDENTIFY = 2;
-    inline constexpr int OP_PRESENCE_UPDATE = 3;
-    inline constexpr int OP_INVALID_SESSION = 9;
-    inline constexpr int OP_HELLO = 10;
-
+    
     inline std::function<void(const std::string& username)> on_ready;
     inline std::function<void(const Message& message)> on_message;
+    inline std::function<void(const Reaction& reaction)> on_reaction;
     inline std::function<void(const std::string& error)> on_error;
 
     inline std::string bot_token;
     inline ix::WebSocket websocket;
 
-    inline void create_message(const std::string& channel_id, const nlohmann::json& body) {
-        const std::string url = std::string(API_URL) + "/channels/" + channel_id + "/messages";
-
+    inline std::string send_request(
+        const std::string& method,
+        const std::string& path,
+        const std::string& body
+    ) {
         ix::HttpClient http;
         const ix::HttpRequestArgsPtr request = http.createRequest();
         request->extraHeaders["Authorization"] = "Bot " + bot_token;
@@ -45,20 +58,40 @@ namespace fluxer {
         request->connectTimeout = HTTP_TIMEOUT_SECONDS;
         request->transferTimeout = HTTP_TIMEOUT_SECONDS;
 
-        const ix::HttpResponsePtr response = http.post(url, body.dump(), request);
-        if (response->statusCode != 200) {
+        const std::string url = API_URL + path;
+        const ix::HttpResponsePtr response = http.request(url, method, body, request);
+        if (response->statusCode != 200 && response->statusCode != 204) {
             const std::string status = std::to_string(response->statusCode);
-            on_error("Sending a message failed, " + status + " " + response->errorMsg + response->body);
+            const std::string reason = response->errorMsg + response->body;
+            on_error(method + " " + path + " failed, " + status + " " + reason);
+            return "";
         }
+        return response->body;
     }
 
-    inline void send_message(const std::string& channel_id, const std::string& text) {
-        create_message(channel_id, {{"content", text}});
+    inline std::string create_message(const std::string& channel_id, const nlohmann::json& body) {
+        const std::string path = "/channels/" + channel_id + "/messages";
+        const std::string response = send_request("POST", path, body.dump());
+        if (response.empty()) {
+            return "";
+        }
+        return nlohmann::json::parse(response).at("id");
+    }
+
+    inline void edit_message(const std::string& channel_id, const std::string& message_id, const nlohmann::json& body) {
+        const std::string path = "/channels/" + channel_id + "/messages/" + message_id;
+        send_request("PATCH", path, body.dump());
+    }
+
+    inline void add_reaction(const std::string& channel_id, const std::string& message_id, const std::string& emoji) {
+        const std::string encoded = ix::HttpClient().urlEncode(emoji);
+        const std::string path = "/channels/" + channel_id + "/messages/" + message_id + "/reactions/" + encoded + "/@me";
+        send_request("PUT", path, "");
     }
 
     inline void identify() {
         const nlohmann::json payload = {
-            {"op", OP_IDENTIFY},
+            {"op", Opcode::Identify},
             {"d", {
                 {"token", bot_token},
                 {"properties", {{"os", ""}, {"browser", ""}, {"device", ""}}}
@@ -69,7 +102,7 @@ namespace fluxer {
 
     inline void set_status(const std::string& text) {
         const nlohmann::json payload = {
-            {"op", OP_PRESENCE_UPDATE},
+            {"op", Opcode::PresenceUpdate},
             {"d", {
                 {"status", "online"},
                 {"custom_status", {{"text", text}}}
@@ -78,13 +111,32 @@ namespace fluxer {
         websocket.send(payload.dump());
     }
 
+    inline Message parse_message(const nlohmann::json& data) {
+        const nlohmann::json& author = data.at("author");
+        Message message;
+        message.channel_id = data.at("channel_id");
+        message.author_id = author.at("id");
+        message.author_is_bot = author.value("bot", false);
+        message.content = data.at("content");
+        return message;
+    }
+
+    inline Reaction parse_reaction(const nlohmann::json& data) {
+        Reaction reaction;
+        reaction.channel_id = data.at("channel_id");
+        reaction.message_id = data.at("message_id");
+        reaction.user_id = data.at("user_id");
+        reaction.emoji = data.at("emoji").at("name");
+        return reaction;
+    }
+
     inline void handle_payload(const nlohmann::json& payload) {
-        const int op = payload.at("op");
-        if (op == OP_HELLO || op == OP_INVALID_SESSION) {
+        const Opcode op = payload.at("op");
+        if (op == Opcode::Hello || op == Opcode::InvalidSession) {
             identify();
             return;
         }
-        if (op != OP_DISPATCH) {
+        if (op != Opcode::Dispatch) {
             return;
         }
 
@@ -93,13 +145,9 @@ namespace fluxer {
         if (event == "READY") {
             on_ready(data.at("user").at("username"));
         } else if (event == "MESSAGE_CREATE") {
-            const nlohmann::json& author = data.at("author");
-            Message message;
-            message.channel_id = data.at("channel_id");
-            message.author_id = author.at("id");
-            message.author_is_bot = author.value("bot", false);
-            message.content = data.at("content");
-            on_message(message);
+            on_message(parse_message(data));
+        } else if (event == "MESSAGE_REACTION_ADD" || event == "MESSAGE_REACTION_REMOVE") {
+            on_reaction(parse_reaction(data));
         }
     }
 
@@ -115,7 +163,6 @@ namespace fluxer {
         } else if (message.type == ix::WebSocketMessageType::Close) {
             const std::string code = std::to_string(message.closeInfo.code);
             on_error("Disconnected, " + code + " " + message.closeInfo.reason);
-            // fluxer only allows 6 logins per minute
             std::this_thread::sleep_for(RECONNECT_DELAY);
         }
     }
@@ -123,7 +170,11 @@ namespace fluxer {
     inline void start(const std::string& token) {
         bot_token = token;
         websocket.setUrl(GATEWAY_URL);
-        websocket.setPingMessage(R"({"op":1,"d":null})", ix::SendMessageKind::Text);
+        const nlohmann::json heartbeat = {
+            {"op", Opcode::Heartbeat},
+            {"d", nullptr}
+        };
+        websocket.setPingMessage(heartbeat.dump(), ix::SendMessageKind::Text);
         websocket.setPingInterval(HEARTBEAT_SECONDS);
         websocket.setOnMessageCallback([](const ix::WebSocketMessagePtr& message) {
             handle_socket(*message);
