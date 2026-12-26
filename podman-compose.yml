@@ -24,8 +24,7 @@ services:
         container_name: nekoha-bot
         init: true
         restart: always
-        networks:
-            - nekoha-bot-network
+        network_mode: host
 
 networks:
     nekoha-bot-network:
