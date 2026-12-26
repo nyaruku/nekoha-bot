@@ -81,6 +81,7 @@ namespace Discord {
         Commands::Context context;
         context.platform = "discord";
         context.user_id = event.command.get_issuing_user().id.str();
+        context.channel_id = event.command.channel_id.str();
         context.reply = [&event](const dpp::embed& embed) {
             event.reply(dpp::message(embed));
         };
@@ -94,7 +95,11 @@ namespace Discord {
         };
         for (const Commands::Option& option : command->options) {
             const dpp::command_value value = event.get_parameter(option.name);
-            context.options[option.name] = std::get<std::string>(value);
+            if (std::holds_alternative<std::string>(value)) {
+                context.options[option.name] = std::get<std::string>(value);
+            } else {
+                context.options[option.name] = "";
+            }
         }
         Commands::execute(*command, context);
     }
@@ -107,6 +112,11 @@ namespace Discord {
         Commands::Context context;
         context.platform = "discord";
         context.user_id = event.msg.author.id.str();
+        context.channel_id = event.msg.channel_id.str();
+        context.message_id = event.msg.id.str();
+        if (!event.msg.message_reference.message_id.empty()) {
+            context.reply_id = event.msg.message_reference.message_id.str();
+        }
         context.reply = [&event](const dpp::embed& embed) {
             event.reply(dpp::message(embed));
         };

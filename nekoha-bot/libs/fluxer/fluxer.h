@@ -10,6 +10,8 @@
 
 namespace fluxer {
     struct Message {
+        std::string id;
+        std::string reply_id;
         std::string channel_id;
         std::string author_id;
         bool author_is_bot;
@@ -114,6 +116,10 @@ namespace fluxer {
     inline Message parse_message(const nlohmann::json& data) {
         const nlohmann::json& author = data.at("author");
         Message message;
+        message.id = data.at("id");
+        if (data.contains("message_reference")) {
+            message.reply_id = data.at("message_reference").value("message_id", "");
+        }
         message.channel_id = data.at("channel_id");
         message.author_id = author.at("id");
         message.author_is_bot = author.value("bot", false);

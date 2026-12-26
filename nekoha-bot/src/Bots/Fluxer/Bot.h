@@ -25,6 +25,9 @@ namespace Fluxer {
         Commands::Context context;
         context.platform = "fluxer";
         context.user_id = message.author_id;
+        context.channel_id = message.channel_id;
+        context.message_id = message.id;
+        context.reply_id = message.reply_id;
         context.reply = [&message](const dpp::embed& embed) {
             fluxer::create_message(message.channel_id, create_body(embed));
         };
