@@ -42,6 +42,16 @@ namespace OsuService {
         return most_played;
     }
 
+    inline nlohmann::json get_best_scores(const std::string& user_id, const std::string& mode) {
+        const std::string key = "/users/" + user_id + "/scores/best/" + mode;
+        nlohmann::json scores = Cache::get(key);
+        if (scores.is_null()) {
+            scores = osu::get_best_scores(user_id, mode);
+            Cache::set(key, scores, USER_CACHE_TIME);
+        }
+        return scores;
+    }
+
     inline std::string get_osu_file(const std::string& id) {
         return osu::get_osu_file(id);
     }
