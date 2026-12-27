@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "Core/Commands/Command.h"
+#include "Core/Helper.h"
 
 namespace Commands {
     extern const std::vector<Command> all;
@@ -11,7 +12,32 @@ namespace Commands {
         .name = "help",
         .description = "Show all commands",
         .group = Group::General,
+        .options = {
+            {"command", "Command to show the usage of", false}
+        },
         .execute = [](const Context& context) {
+            const std::string name = context.options.at("command");
+            if (!name.empty()) {
+                for (const Command& command : all) {
+                    if (command.name != name) {
+                        continue;
+                    }
+
+                    dpp::embed embed = create_embed();
+                    embed.title = command.name;
+                    embed.description = command.description + "\n\n";
+                    embed.description += "**Usage**\n" + format_code(get_usage(command)) + "\n";
+                    for (const Option& option : command.options) {
+                        embed.description += format_code(option.name) + ": " + option.description + "\n";
+                    }
+                    context.reply(embed);
+                    return;
+                }
+
+                context.reply(create_embed().set_description("Could not find the command `" + name + "`."));
+                return;
+            }
+
             std::map<Group, std::string> groups;
             for (const Command& command : all) {
                 groups[command.group] += " `" + command.name + "`";
