@@ -13,6 +13,7 @@
 #include "Commands/Mania.h"
 #include "Commands/Map.h"
 #include "Commands/MostPlayed.h"
+#include "Commands/Prefix.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -27,6 +28,7 @@ namespace Commands {
         Ctb,
         Mania,
         Map,
-        MostPlayed
+        MostPlayed,
+        Prefix
     };
 }

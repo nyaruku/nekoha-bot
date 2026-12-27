@@ -10,6 +10,7 @@ namespace Commands {
     enum class Group {
         General,
         Osu,
+        Config,
         Misc
     };
 
@@ -50,6 +51,8 @@ namespace Commands {
                 return "General";
             case Group::Osu:
                 return "osu!";
+            case Group::Config:
+                return "Config";
             default:
                 return "Misc";
         }
