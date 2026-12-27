@@ -5,10 +5,12 @@
 #include "Core/Helper.h"
 #include "Core/Emotes/Emotes.h"
 #include "Domain/Osu/Service/OsuService.h"
+#include "Domain/Osu/Service/RespektiveService.h"
 
 namespace Commands {
     inline dpp::embed create_profile_embed(
         const nlohmann::json& user,
+        const nlohmann::json& score_rank,
         const std::string& mode,
         const std::string& platform
     ) {
@@ -47,6 +49,7 @@ namespace Commands {
         embed.add_field("Level", std::format("{}.{:02}", level, level_progress), true);
         embed.add_field("Total score", format_number(statistics.at("total_score")), true);
         embed.add_field("Ranked score", format_number(statistics.at("ranked_score")), true);
+        embed.add_field("Score rank", format_rank(score_rank), true);
         embed.add_field("Max combo", format_number(statistics.at("maximum_combo")), true);
         embed.add_field("Total hits", format_number(statistics.at("total_hits")), true);
         embed.add_field("Hits per play", std::format("{:.2f}", hits_per_play), true);
@@ -77,7 +80,8 @@ namespace Commands {
         if (mode.empty()) {
             mode = user.at("playmode");
         }
-        context.reply(create_profile_embed(user, mode, context.platform));
+        const nlohmann::json score_rank = RespektiveService::get_score_rank(user.at("id").dump(), mode);
+        context.reply(create_profile_embed(user, score_rank, mode, context.platform));
     }
 
     inline const Command Profile = {
