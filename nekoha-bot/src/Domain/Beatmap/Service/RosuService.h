@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <format>
 #include <map>
 #include <string>
 #include <vector>
@@ -22,6 +23,13 @@ namespace RosuService {
         std::map<int, double> pp;
     };
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Attributes, stars, cs, ar, od, hp, clock_rate, pp)
+
+    struct FcAttributes {
+        double stars = 0;
+        int max_combo = 0;
+        double pp = 0;
+    };
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(FcAttributes, stars, max_combo, pp)
 
     inline constexpr std::chrono::days CACHE_TIME{30};
     inline const std::vector<int> ACCURACIES = {95, 98, 99, 100};
@@ -102,6 +110,99 @@ namespace RosuService {
         return attributes;
     }
 
+    inline rosu_pp_GameMode get_mode(const std::string& mode) {
+        if (mode == "taiko") {
+            return rosu_pp_GameMode_Taiko;
+        }
+        if (mode == "fruits") {
+            return rosu_pp_GameMode_Catch;
+        }
+        if (mode == "mania") {
+            return rosu_pp_GameMode_Mania;
+        }
+        return rosu_pp_GameMode_Osu;
+    }
+
+    inline FcAttributes calculate_fc(
+        const std::string& osu_file,
+        const std::string& mode,
+        const std::string& mods,
+        const double accuracy
+    ) {
+        FcAttributes attributes;
+        if (osu_file.empty()) {
+            return attributes;
+        }
+
+        const auto* bytes = reinterpret_cast<const uint8_t*>(osu_file.data());
+        rosu_pp_BeatmapHandle* map = nullptr;
+        if (rosu_pp_beatmap_from_bytes(bytes, osu_file.size(), &map) != rosu_pp_FfiResult_Ok) {
+            return attributes;
+        }
+        rosu_pp_ModsHandle* mods_handle = nullptr;
+        if (rosu_pp_mods_from_acronym(mods.c_str(), &mods_handle) != rosu_pp_FfiResult_Ok) {
+            rosu_pp_beatmap_free(map);
+            return attributes;
+        }
+        if (rosu_pp_beatmap_convert(map, get_mode(mode), mods_handle) != rosu_pp_FfiResult_Ok) {
+            rosu_pp_mods_free(mods_handle);
+            rosu_pp_beatmap_free(map);
+            return attributes;
+        }
+
+        rosu_pp_DifficultyHandle* calculator = rosu_pp_difficulty_new();
+        rosu_pp_difficulty_mods(calculator, mods_handle);
+        rosu_pp_DifficultyAttributes difficulty;
+        const auto status = rosu_pp_difficulty_checked_calculate(calculator, map, &difficulty);
+        rosu_pp_difficulty_free(calculator);
+        rosu_pp_beatmap_free(map);
+        if (status != rosu_pp_FfiResult_Ok) {
+            rosu_pp_mods_free(mods_handle);
+            return attributes;
+        }
+
+        rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new_from_diff_attrs(&difficulty);
+        rosu_pp_performance_mods(performance, mods_handle);
+        rosu_pp_performance_accuracy(performance, accuracy);
+        rosu_pp_PerformanceAttributes result;
+        if (rosu_pp_performance_calculate(performance, &result) == rosu_pp_FfiResult_Ok) {
+            attributes.stars = difficulty.stars;
+            attributes.max_combo = difficulty.max_combo;
+            attributes.pp = result.pp;
+        }
+        rosu_pp_mods_free(mods_handle);
+        return attributes;
+    }
+
+    inline std::string get_osu_file(const std::string& id) {
+        std::string osu_file = NekohaService::get_osu_file(id);
+        if (osu_file.empty()) {
+            osu_file = OsuService::get_osu_file(id);
+        }
+        return osu_file;
+    }
+
+    inline FcAttributes get_fc_attributes(
+        const std::string& id,
+        const std::string& checksum,
+        const std::string& mode,
+        const std::string& mods,
+        const double accuracy
+    ) {
+        const std::string accuracy_text = std::format("{:.2f}", accuracy);
+        const std::string key = "rosu_fc/" + checksum + "/" + mode + "/" + mods + "/" + accuracy_text;
+        const nlohmann::json cached = Cache::get(key);
+        if (!cached.is_null()) {
+            return cached.get<FcAttributes>();
+        }
+
+        const FcAttributes attributes = calculate_fc(get_osu_file(id), mode, mods, accuracy);
+        if (attributes.max_combo > 0) {
+            Cache::set(key, attributes, CACHE_TIME);
+        }
+        return attributes;
+    }
+
     inline Attributes get_attributes(const std::string& id, const std::string& checksum, const std::string& mods) {
         const std::string key = "rosu/" + checksum + "/" + mods;
         const nlohmann::json cached = Cache::get(key);
@@ -109,12 +210,7 @@ namespace RosuService {
             return cached.get<Attributes>();
         }
 
-        std::string osu_file = NekohaService::get_osu_file(id);
-        if (osu_file.empty()) {
-            osu_file = OsuService::get_osu_file(id);
-        }
-
-        const Attributes attributes = calculate(osu_file, mods);
+        const Attributes attributes = calculate(get_osu_file(id), mods);
         if (!attributes.pp.empty()) {
             Cache::set(key, attributes, CACHE_TIME);
         }
