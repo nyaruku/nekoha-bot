@@ -1,0 +1,20 @@
+$chakraPetch-font-path: "../fonts/chakra_petch";
+
+@font-face {
+    font-family: 'Chakra Petch';
+    src: url('#{$chakraPetch-font-path}/ChakraPetch-Regular-latin.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Chakra Petch';
+    src: url('#{$chakraPetch-font-path}/ChakraPetch-SemiBold-latin.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: 'Chakra Petch';
+    src: url('#{$chakraPetch-font-path}/ChakraPetch-Bold-latin.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+}

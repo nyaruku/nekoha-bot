@@ -1,0 +1,40 @@
+$font-family-base: 'Chakra Petch', sans-serif;
+
+$primary: rgb(0, 206, 255);
+$secondary: rgb(99, 99, 120);
+$info: rgb(0, 110, 255);
+$pink: #ff66ab;
+
+// Dark theme
+$body-color-dark: white;
+$body-bg-dark: rgb(8, 8, 16);
+$body-tertiary-bg-dark: rgb(20, 20, 30);
+$body-secondary-bg-dark: rgb(37, 37, 51);
+$border-color-dark: #2c2c3c;
+
+// Cards
+$card-bg: var(--bs-tertiary-bg);
+$card-border-width: 0px;
+$card-border-radius: 8px;
+
+$border-radius: 8px;
+$border-radius-sm: 4px;
+$border-radius-lg: 8px;
+$btn-font-weight: 600;
+$headings-font-weight: 700;
+
+$dropdown-bg: var(--bs-secondary-bg);
+$dropdown-border-width: 0;
+$dropdown-link-active-color: black;
+$dropdown-link-active-bg: transparent;
+
+$tooltip-color: var(--bs-body-color);
+$tooltip-bg: var(--bs-secondary-bg);
+$tooltip-opacity: 1;
+
+$navbar-height: 60px;
+$navbar-light-color: var(--bs-body-color);
+$navbar-light-hover-color: $primary;
+$navbar-light-active-color: $primary;
+
+$table-bg: var(--bs-tertiary-bg);
