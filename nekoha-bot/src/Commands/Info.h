@@ -15,6 +15,7 @@ namespace Commands {
             embed.description += "\n**Fluxer**: `railgun#8472`";
             embed.description += "\n**Discord**: `railgun_osu`";
             embed.description += "\n**osu!**: `Railgun_`";
+            embed.description += "\n**Website**: https://bot.nekoha.moe";
             embed.description += "\n**GitHub**: https://github.com/nyaruku/nekoha-bot";
             context.reply(embed);
         }
