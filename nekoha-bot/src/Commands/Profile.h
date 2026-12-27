@@ -15,12 +15,10 @@ namespace Commands {
         const std::string& platform
     ) {
         const std::string id = user.at("id").dump();
-        const std::string username = user.at("username");
         const std::string country = user.at("country").at("code");
         const std::string join_date = user.at("join_date");
 
         const nlohmann::json& statistics = user.at("statistics");
-        const double pp = statistics.at("pp");
         const double accuracy = statistics.at("accuracy");
         const double total_hits = statistics.at("total_hits");
         const int play_count = statistics.at("play_count");
@@ -37,9 +35,7 @@ namespace Commands {
             hits_per_play = total_hits / play_count;
         }
 
-        std::string header = username + ": " + std::format("{:.2f}pp", pp);
-        header += " (" + format_rank(statistics.at("global_rank"));
-        header += " " + country + " " + format_rank(statistics.at("country_rank")) + ")";
+        const std::string header = format_user_header(user);
 
         const std::string profile_url = "https://osu.ppy.sh/users/" + id + "/" + mode;
         const std::string flag_url = "https://assets.ppy.sh/old-flags/" + country + ".png";

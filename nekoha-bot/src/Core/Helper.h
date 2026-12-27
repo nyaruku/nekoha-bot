@@ -80,6 +80,41 @@ namespace Commands {
         return text;
     }
 
+    inline std::string format_user_header(const nlohmann::json& user) {
+        const std::string username = user.at("username");
+        const std::string country = user.at("country").at("code");
+        const nlohmann::json& statistics = user.at("statistics");
+        const double pp = statistics.at("pp");
+
+        std::string header = username + ": " + std::format("{:.2f}pp", pp);
+        header += " (" + format_rank(statistics.at("global_rank"));
+        header += " " + country + " " + format_rank(statistics.at("country_rank")) + ")";
+        return header;
+    }
+
+    inline std::string format_time_ago(const std::string& date) {
+        const time_t seconds = std::time(nullptr) - parse_time(date);
+        const time_t minutes = seconds / 60;
+        const time_t hours = minutes / 60;
+        const time_t days = hours / 24;
+        const time_t months = days / 30;
+        const time_t years = days / 365;
+
+        if (years > 0) {
+            return std::to_string(years) + "y ago";
+        }
+        if (months > 0) {
+            return std::to_string(months) + "mo ago";
+        }
+        if (days > 0) {
+            return std::to_string(days) + "d ago";
+        }
+        if (hours > 0) {
+            return std::to_string(hours) + "h ago";
+        }
+        return std::to_string(minutes) + "m ago";
+    }
+
     inline std::string format_peak_rank(const nlohmann::json& peak) {
         if (peak.is_null()) {
             return "-";
