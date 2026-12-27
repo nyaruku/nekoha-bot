@@ -14,6 +14,7 @@
 #include "Commands/Map.h"
 #include "Commands/MostPlayed.h"
 #include "Commands/Prefix.h"
+#include "Commands/Top.h"
 
 namespace Commands {
     inline const std::vector<Command> all = {
@@ -29,6 +30,10 @@ namespace Commands {
         Mania,
         Map,
         MostPlayed,
+        Top,
+        TopTaiko,
+        TopCtb,
+        TopMania,
         Prefix
     };
 }
