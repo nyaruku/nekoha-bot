@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 #include <thread>
+#include <vector>
 #include <nlohmann/json.hpp>
 #include <ixwebsocket/IXHttpClient.h>
 #include <ixwebsocket/IXWebSocket.h>
@@ -11,7 +12,9 @@
 namespace fluxer {
     struct Message {
         std::string channel_id;
+        std::string guild_id;
         std::string author_id;
+        std::vector<std::string> member_roles;
         bool author_is_bot;
         std::string content;
         nlohmann::json referenced_message;
@@ -96,6 +99,22 @@ namespace fluxer {
         send_request("DELETE", path, "");
     }
 
+    inline nlohmann::json get_guild(const std::string& guild_id) {
+        const std::string response = send_request("GET", "/guilds/" + guild_id, "");
+        if (response.empty()) {
+            return nullptr;
+        }
+        return nlohmann::json::parse(response);
+    }
+
+    inline nlohmann::json get_guild_roles(const std::string& guild_id) {
+        const std::string response = send_request("GET", "/guilds/" + guild_id + "/roles", "");
+        if (response.empty()) {
+            return nlohmann::json::array();
+        }
+        return nlohmann::json::parse(response);
+    }
+
     inline void identify() {
         const nlohmann::json payload = {
             {"op", Opcode::Identify},
@@ -122,8 +141,12 @@ namespace fluxer {
         const nlohmann::json& author = data.at("author");
         Message message;
         message.channel_id = data.at("channel_id");
+        message.guild_id = data.value("guild_id", "");
         message.author_id = author.at("id");
         message.author_is_bot = author.value("bot", false);
+        if (data.contains("member")) {
+            message.member_roles = data.at("member").at("roles");
+        }
         message.content = data.at("content");
         message.referenced_message = data.value("referenced_message", nlohmann::json());
         return message;

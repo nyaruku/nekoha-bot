@@ -4,7 +4,6 @@
 #include <string>
 #include <vector>
 #include <dpp/message.h>
-#include "Env.h"
 #include "Pagination.h"
 
 namespace Commands {
@@ -18,6 +17,9 @@ namespace Commands {
         std::string platform;
         std::string user_id;
         std::string channel_id;
+        std::string server_id;
+        std::string prefix;
+        std::function<bool()> can_manage_server;
         std::string reply_text;
         std::map<std::string, std::string> options;
         std::function<void(const dpp::embed&)> reply;
@@ -53,8 +55,8 @@ namespace Commands {
         }
     }
 
-    inline std::string get_usage(const Command& command) {
-        std::string usage = Env::COMMAND_PREFIX + command.name;
+    inline std::string get_usage(const Command& command, const std::string& prefix) {
+        std::string usage = prefix + command.name;
         for (const Option& option : command.options) {
             if (option.required) {
                 usage += " <" + option.name + ">";
