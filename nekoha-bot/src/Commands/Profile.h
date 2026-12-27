@@ -28,6 +28,10 @@ namespace Commands {
         const int level = statistics.at("level").at("current");
         const int level_progress = statistics.at("level").at("progress");
 
+        const nlohmann::json& grades = statistics.at("grade_counts");
+        const int total_ss = grades.at("ss").get<int>() + grades.at("ssh").get<int>();
+        const int total_s = grades.at("s").get<int>() + grades.at("sh").get<int>();
+
         double hits_per_play = 0;
         if (play_count > 0) {
             hits_per_play = total_hits / play_count;
@@ -60,7 +64,9 @@ namespace Commands {
         embed.add_field("Play count / time", format_number(play_count) + " / " + format_number(play_hours) + "h", true);
         embed.add_field("Replays watched", format_number(statistics.at("replays_watched_by_others")), true);
         embed.add_field("Joined", join_date.substr(0, 10), true);
-        embed.add_field("Grades", format_grades(statistics.at("grade_counts"), platform));
+        embed.add_field("Total SS", format_number(total_ss), true);
+        embed.add_field("Total S", format_number(total_s), true);
+        embed.add_field("Grades", format_grades(grades, platform));
         return embed;
     }
 
