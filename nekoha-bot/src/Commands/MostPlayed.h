@@ -58,7 +58,7 @@ namespace Commands {
         .description = "Show the most played maps of a user",
         .group = Group::Osu,
         .options = {
-            {"username", "osu! username or mention, leave empty for your own", false},
+            {"username", "osu! username or mention of a linked user, leave empty for your own", false},
             {"mode", "osu, taiko, fruits or mania, leave empty for all", false}
         },
         .execute = [](const Context& context) {
