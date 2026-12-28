@@ -10,20 +10,32 @@
 namespace Commands {
     inline constexpr int TOP_PAGE_SIZE = 5;
 
+    inline std::string get_count_text(const nlohmann::json& statistics, const std::string& name) {
+        return std::to_string(RosuService::get_count(statistics, name));
+    }
+
     inline std::string get_hits_text(const nlohmann::json& statistics, const std::string& mode) {
         std::string text = "{";
-        if (mode == "mania") {
-            text += statistics.at("count_geki").dump() + "/";
+        if (mode == "fruits") {
+            text += get_count_text(statistics, "great") + "/";
+            text += get_count_text(statistics, "large_tick_hit") + "/";
+            text += get_count_text(statistics, "small_tick_hit") + "/";
+            text += get_count_text(statistics, "miss") + "}";
+            return text;
         }
-        text += statistics.at("count_300").dump() + "/";
+
         if (mode == "mania") {
-            text += statistics.at("count_katu").dump() + "/";
+            text += get_count_text(statistics, "perfect") + "/";
         }
-        text += statistics.at("count_100").dump() + "/";
+        text += get_count_text(statistics, "great") + "/";
+        if (mode == "mania") {
+            text += get_count_text(statistics, "good") + "/";
+        }
+        text += get_count_text(statistics, "ok") + "/";
         if (mode != "taiko") {
-            text += statistics.at("count_50").dump() + "/";
+            text += get_count_text(statistics, "meh") + "/";
         }
-        text += statistics.at("count_miss").dump() + "}";
+        text += get_count_text(statistics, "miss") + "}";
         return text;
     }
 
@@ -58,8 +70,8 @@ namespace Commands {
             const int combo = score.at("max_combo");
 
             std::string mods;
-            for (const std::string mod : score.at("mods")) {
-                mods += mod;
+            for (const nlohmann::json& mod : score.at("mods")) {
+                mods += mod.at("acronym").get<std::string>();
             }
 
             const RosuService::FcAttributes fc = RosuService::get_fc_attributes(
@@ -71,17 +83,22 @@ namespace Commands {
                 mods_text = "NM";
             }
 
+            nlohmann::json total_score = score.at("total_score");
+            if (!RosuService::is_lazer(mods)) {
+                total_score = score.at("legacy_total_score");
+            }
+
             text += "**#" + std::to_string(i + 1) + " [" + title + " [" + version + "]](" + url + ")";
             text += " +" + mods_text + "** [" + std::format("{:.2f}", fc.stars) + "\u2605]\n";
 
             text += get_grade_emote(score.at("rank"), platform) + " ";
             text += "**" + std::format("{:.2f}", pp) + "**/" + std::format("{:.2f}PP", fc.pp);
             text += " \u2022 " + std::format("{:.2f}%", accuracy);
-            text += " \u2022 " + format_number(score.at("score")) + "\n";
+            text += " \u2022 " + format_number(total_score) + "\n";
 
             text += "[ **" + std::to_string(combo) + "x**/" + std::to_string(fc.max_combo) + "x ]";
             text += " \u2022 " + get_hits_text(score.at("statistics"), mode);
-            text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
+            text += " \u2022 " + format_code(format_time_ago(score.at("ended_at"))) + "\n";
         }
 
         std::string footer = "Page " + std::to_string(page + 1) + "/" + std::to_string(page_count);

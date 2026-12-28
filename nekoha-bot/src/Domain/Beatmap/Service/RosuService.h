@@ -110,10 +110,14 @@ namespace RosuService {
     }
 
     inline int get_count(const nlohmann::json& statistics, const std::string& name) {
-        if (statistics.at(name).is_null()) {
+        if (!statistics.contains(name) || statistics.at(name).is_null()) {
             return 0;
         }
         return statistics.at(name);
+    }
+
+    inline bool is_lazer(const std::string& mods) {
+        return mods.find("CL") == std::string::npos;
     }
 
     inline rosu_pp_GameMode get_mode(const std::string& mode) {
@@ -170,9 +174,16 @@ namespace RosuService {
         // misses and the rest of the map get filled up as 300s
         rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new_from_diff_attrs(&difficulty);
         rosu_pp_performance_mods(performance, mods_handle);
-        rosu_pp_performance_n_katu(performance, get_count(statistics, "count_katu"));
-        rosu_pp_performance_n100(performance, get_count(statistics, "count_100"));
-        rosu_pp_performance_n50(performance, get_count(statistics, "count_50"));
+        rosu_pp_performance_lazer(performance, is_lazer(mods));
+        if (mode == "fruits") {
+            rosu_pp_performance_n_katu(performance, get_count(statistics, "small_tick_miss"));
+            rosu_pp_performance_n100(performance, get_count(statistics, "large_tick_hit"));
+            rosu_pp_performance_n50(performance, get_count(statistics, "small_tick_hit"));
+        } else {
+            rosu_pp_performance_n_katu(performance, get_count(statistics, "good"));
+            rosu_pp_performance_n100(performance, get_count(statistics, "ok"));
+            rosu_pp_performance_n50(performance, get_count(statistics, "meh"));
+        }
         rosu_pp_PerformanceAttributes result;
         if (rosu_pp_performance_calculate(performance, &result) == rosu_pp_FfiResult_Ok) {
             attributes.stars = difficulty.stars;
@@ -213,12 +224,22 @@ namespace RosuService {
 
         rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new(map);
         rosu_pp_performance_mods(performance, mods_handle);
-        rosu_pp_performance_n_geki(performance, get_count(statistics, "count_geki"));
-        rosu_pp_performance_n300(performance, get_count(statistics, "count_300"));
-        rosu_pp_performance_n_katu(performance, get_count(statistics, "count_katu"));
-        rosu_pp_performance_n100(performance, get_count(statistics, "count_100"));
-        rosu_pp_performance_n50(performance, get_count(statistics, "count_50"));
-        rosu_pp_performance_misses(performance, get_count(statistics, "count_miss"));
+        rosu_pp_performance_lazer(performance, is_lazer(mods));
+        if (mode == "fruits") {
+            const int misses = get_count(statistics, "miss") + get_count(statistics, "large_tick_miss");
+            rosu_pp_performance_n300(performance, get_count(statistics, "great"));
+            rosu_pp_performance_n_katu(performance, get_count(statistics, "small_tick_miss"));
+            rosu_pp_performance_n100(performance, get_count(statistics, "large_tick_hit"));
+            rosu_pp_performance_n50(performance, get_count(statistics, "small_tick_hit"));
+            rosu_pp_performance_misses(performance, misses);
+        } else {
+            rosu_pp_performance_n_geki(performance, get_count(statistics, "perfect"));
+            rosu_pp_performance_n300(performance, get_count(statistics, "great"));
+            rosu_pp_performance_n_katu(performance, get_count(statistics, "good"));
+            rosu_pp_performance_n100(performance, get_count(statistics, "ok"));
+            rosu_pp_performance_n50(performance, get_count(statistics, "meh"));
+            rosu_pp_performance_misses(performance, get_count(statistics, "miss"));
+        }
         rosu_pp_performance_combo(performance, combo);
         if (passed_objects > 0) {
             rosu_pp_performance_passed_objects(performance, passed_objects);
@@ -250,9 +271,7 @@ namespace RosuService {
         const nlohmann::json& statistics
     ) {
         std::string key = "rosu_fc/" + checksum + "/" + mode + "/" + mods;
-        key += "/" + std::to_string(get_count(statistics, "count_katu"));
-        key += "/" + std::to_string(get_count(statistics, "count_100"));
-        key += "/" + std::to_string(get_count(statistics, "count_50"));
+        key += "/" + statistics.dump();
         const nlohmann::json cached = Cache::get(key);
         if (!cached.is_null()) {
             return cached.get<FcAttributes>();

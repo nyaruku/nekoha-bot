@@ -44,7 +44,7 @@ namespace OsuService {
     }
 
     inline nlohmann::json get_best_scores(const std::string& user_id, const std::string& mode) {
-        const std::string key = "/users/" + user_id + "/scores/best/" + mode;
+        const std::string key = "/users/" + user_id + "/scores/best/" + mode + "/v2";
         nlohmann::json scores = Cache::get(key);
         if (scores.is_null()) {
             scores = osu::get_best_scores(user_id, mode);
@@ -54,7 +54,7 @@ namespace OsuService {
     }
 
     inline nlohmann::json get_recent_scores(const std::string& user_id, const std::string& mode) {
-        const std::string key = "/users/" + user_id + "/scores/recent/" + mode;
+        const std::string key = "/users/" + user_id + "/scores/recent/" + mode + "/v2";
         nlohmann::json scores = Cache::get(key);
         if (scores.is_null()) {
             scores = osu::get_recent_scores(user_id, mode);

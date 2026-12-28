@@ -24,15 +24,19 @@ namespace Commands {
         const std::string artist = set.at("artist");
         const std::string title = set.at("title");
         const std::string version = map.at("version");
-        const std::string rank = score.at("rank");
+        const bool passed = score.at("passed");
+        std::string rank = score.at("rank");
+        if (!passed) {
+            rank = "F";
+        }
         const double accuracy = score.at("accuracy").get<double>() * 100;
         const int combo = score.at("max_combo");
         const nlohmann::json& statistics = score.at("statistics");
-        const int misses = statistics.at("count_miss");
+        const int misses = RosuService::get_count(statistics, "miss");
 
         std::string mods;
-        for (const std::string mod : score.at("mods")) {
-            mods += mod;
+        for (const nlohmann::json& mod : score.at("mods")) {
+            mods += mod.at("acronym").get<std::string>();
         }
         std::string mods_text = mods;
         if (mods_text.empty()) {
@@ -63,10 +67,8 @@ namespace Commands {
         }
 
         int hit_count = 0;
-        for (const auto& [name, count] : statistics.items()) {
-            if (!count.is_null()) {
-                hit_count += count.get<int>();
-            }
+        for (const std::string name : {"perfect", "great", "good", "ok", "meh", "miss"}) {
+            hit_count += RosuService::get_count(statistics, name);
         }
 
         int passed_objects = 0;
@@ -81,6 +83,11 @@ namespace Commands {
             pp = score.at("pp");
         }
 
+        nlohmann::json total_score = score.at("total_score");
+        if (!RosuService::is_lazer(mods)) {
+            total_score = score.at("legacy_total_score");
+        }
+
         std::string grade = get_grade_emote(rank, platform);
         if (rank == "F") {
             const int circles = map.at("count_circles");
@@ -92,9 +99,9 @@ namespace Commands {
 
         std::string text;
         text += grade + " +" + mods_text;
-        text += " \u2022 " + format_number(score.at("score"));
+        text += " \u2022 " + format_number(total_score);
         text += " \u2022 " + std::format("{:.2f}%", accuracy);
-        text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
+        text += " \u2022 " + format_code(format_time_ago(score.at("ended_at"))) + "\n";
         text += "**" + std::format("{:.2f}", pp) + "**/" + std::format("{:.2f}PP", fc.pp);
         text += " \u2022 **" + std::to_string(combo) + "x**/" + std::to_string(fc.max_combo) + "x";
         text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss") + "\n";
