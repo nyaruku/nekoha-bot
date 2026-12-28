@@ -4,6 +4,7 @@
 #include "Core/Commands/Command.h"
 #include "Core/Emotes/Emotes.h"
 #include "Core/Helper.h"
+#include "Domain/Beatmap/Service/RosuService.h"
 #include "Domain/Osu/Service/OsuService.h"
 
 namespace Commands {
@@ -24,7 +25,6 @@ namespace Commands {
         const std::string title = set.at("title");
         const std::string version = map.at("version");
         const std::string rank = score.at("rank");
-        const double stars = map.at("difficulty_rating");
         const double accuracy = score.at("accuracy").get<double>() * 100;
         const int combo = score.at("max_combo");
         const int misses = score.at("statistics").at("count_miss");
@@ -33,8 +33,29 @@ namespace Commands {
         for (const std::string mod : score.at("mods")) {
             mods += mod;
         }
-        if (mods.empty()) {
-            mods = "NM";
+        std::string mods_text = mods;
+        if (mods_text.empty()) {
+            mods_text = "NM";
+        }
+
+        double stars = map.at("difficulty_rating");
+        double cs = map.at("cs");
+        double ar = map.at("ar");
+        double od = map.at("accuracy");
+        double hp = map.at("drain");
+        double length = map.at("total_length");
+        double bpm = map.at("bpm");
+        const std::string map_id = map.at("id").dump();
+        const std::string checksum = map.at("checksum");
+        const RosuService::Attributes attributes = RosuService::get_attributes(map_id, checksum, mods);
+        if (!attributes.pp.empty()) {
+            stars = attributes.stars;
+            cs = attributes.cs;
+            ar = attributes.ar;
+            od = attributes.od;
+            hp = attributes.hp;
+            length = length / attributes.clock_rate;
+            bpm = bpm * attributes.clock_rate;
         }
 
         std::string pp = "-";
@@ -56,20 +77,20 @@ namespace Commands {
         }
 
         std::string text;
-        text += grade + " +" + mods;
+        text += grade + " +" + mods_text;
         text += " \u2022 " + format_number(score.at("score"));
         text += " \u2022 " + std::format("{:.2f}%", accuracy);
         text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
         text += "**" + pp + "pp** \u2022 **" + std::to_string(combo) + "x**";
         text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss") + "\n";
 
-        std::string map_stats = "CS: " + format_decimal(map.at("cs"));
-        map_stats += " AR: " + format_decimal(map.at("ar"));
-        map_stats += " OD: " + format_decimal(map.at("accuracy"));
-        map_stats += " HP: " + format_decimal(map.at("drain"));
+        std::string map_stats = "CS: " + format_decimal(cs);
+        map_stats += " AR: " + format_decimal(ar);
+        map_stats += " OD: " + format_decimal(od);
+        map_stats += " HP: " + format_decimal(hp);
 
-        text += format_code(format_length(map.at("total_length"))) + " \u2022 " + format_code(map_stats);
-        text += " \u2022 " + Emotes::get(platform, "map_bpm") + " " + format_decimal(map.at("bpm"));
+        text += format_code(format_length(length)) + " \u2022 " + format_code(map_stats);
+        text += " \u2022 " + Emotes::get(platform, "map_bpm") + " " + format_decimal(bpm);
 
         std::string embed_title = artist + " - " + title + " [" + version + "]";
         embed_title += " [" + std::format("{:.2f}", stars) + "\u2605]";
