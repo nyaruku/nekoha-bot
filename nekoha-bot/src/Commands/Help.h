@@ -26,6 +26,13 @@ namespace Commands {
                     dpp::embed embed = create_embed();
                     embed.title = command.name;
                     embed.description = command.description + "\n\n";
+                    if (!command.aliases.empty()) {
+                        std::string aliases;
+                        for (const std::string& alias : command.aliases) {
+                            aliases += format_code(alias) + " ";
+                        }
+                        embed.description += "**Aliases**\n" + aliases + "\n";
+                    }
                     embed.description += "**Usage**\n" + format_code(get_usage(command, context.prefix)) + "\n";
                     for (const Option& option : command.options) {
                         embed.description += format_code(option.name) + ": " + option.description + "\n";
