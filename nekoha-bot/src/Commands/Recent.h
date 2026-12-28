@@ -42,8 +42,21 @@ namespace Commands {
             pp = std::format("{:.2f}", score.at("pp").get<double>());
         }
 
+        std::string grade = get_grade_emote(rank, platform);
+        if (rank == "F") {
+            int hit_count = 0;
+            for (const auto& [name, count] : score.at("statistics").items()) {
+                hit_count += count.get<int>();
+            }
+            const int circles = map.at("count_circles");
+            const int sliders = map.at("count_sliders");
+            const int spinners = map.at("count_spinners");
+            const int object_count = circles + sliders + spinners;
+            grade += " @" + std::to_string(hit_count * 100 / object_count) + "%";
+        }
+
         std::string text;
-        text += get_grade_emote(rank, platform) + " +" + mods;
+        text += grade + " +" + mods;
         text += " \\u2022 " + format_number(score.at("score"));
         text += " \\u2022 " + std::format("{:.2f}%", accuracy);
         text += " \\u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\\n";
