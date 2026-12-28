@@ -52,6 +52,10 @@ namespace OsuService {
         return scores;
     }
 
+    inline nlohmann::json get_recent_scores(const std::string& user_id, const std::string& mode) {
+        return osu::get_recent_scores(user_id, mode);
+    }
+
     inline std::string get_osu_file(const std::string& id) {
         return osu::get_osu_file(id);
     }
