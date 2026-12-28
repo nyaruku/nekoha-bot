@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { FaGithub } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
     return (
@@ -11,6 +12,7 @@ const Footer = () => {
                 </div>
                 <div class="d-flex flex-wrap justify-content-center gap-4 ms-md-auto">
                     <a class="d-flex align-items-center gap-2" href="https://github.com/nyaruku/nekoha-bot" target="_blank"><FaGithub />GitHub</a>
+                    <Link to="/privacy">Privacy Policy</Link>
                 </div>
             </div>
         </footer>
