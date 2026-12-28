@@ -63,7 +63,9 @@ namespace Commands {
 
         int hit_count = 0;
         for (const auto& [name, count] : score.at("statistics").items()) {
-            hit_count += count.get<int>();
+            if (!count.is_null()) {
+                hit_count += count.get<int>();
+            }
         }
 
         int passed_objects = 0;
