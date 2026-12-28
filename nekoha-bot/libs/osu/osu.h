@@ -9,6 +9,7 @@ namespace osu {
     inline constexpr const char* API_URL = "https://osu.ppy.sh/api/v2";
     inline constexpr const char* OSU_FILE_URL = "https://osu.ppy.sh/osu/";
     inline constexpr int TIMEOUT_MS = 10000;
+    inline constexpr const char* SCORE_API_VERSION = "20261228";
 
     inline std::string token;
 
@@ -45,6 +46,19 @@ namespace osu {
         );
     }
 
+    // newer score format, has CL on stable scores
+    inline cpr::Response get_scores(const std::string& path) {
+        return cpr::Get(
+            cpr::Url{API_URL + path},
+            cpr::Header{
+                {"Accept", "application/json"},
+                {"Authorization", "Bearer " + token},
+                {"x-api-version", SCORE_API_VERSION}
+            },
+            cpr::Timeout{TIMEOUT_MS}
+        );
+    }
+
     inline nlohmann::json get_user(const std::string& id_or_username, const std::string& mode) {
         const auto encoded = cpr::util::urlEncode(id_or_username);
         std::string path = "/users/" + std::string(encoded);
@@ -67,13 +81,13 @@ namespace osu {
     }
 
     inline nlohmann::json get_best_scores(const std::string& user_id, const std::string& mode) {
-        const cpr::Response response = get("/users/" + user_id + "/scores/best?mode=" + mode + "&limit=100");
+        const cpr::Response response = get_scores("/users/" + user_id + "/scores/best?mode=" + mode + "&limit=100");
         check_response(response);
         return nlohmann::json::parse(response.text);
     }
 
     inline nlohmann::json get_recent_scores(const std::string& user_id, const std::string& mode) {
-        const cpr::Response response = get("/users/" + user_id + "/scores/recent?mode=" + mode + "&include_fails=1&limit=100");
+        const cpr::Response response = get_scores("/users/" + user_id + "/scores/recent?mode=" + mode + "&include_fails=1&limit=100");
         check_response(response);
         return nlohmann::json::parse(response.text);
     }
