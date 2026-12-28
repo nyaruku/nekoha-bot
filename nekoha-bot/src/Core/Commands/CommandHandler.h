@@ -12,7 +12,7 @@
 namespace Commands {
     inline const Command* find(const std::string& name) {
         for (const Command& command : all) {
-            if (command.name == name) {
+            if (has_name(command, name)) {
                 return &command;
             }
         }

@@ -9,13 +9,17 @@ namespace Discord::Util {
     inline void register_commands(dpp::cluster& cluster) {
         std::vector<dpp::slashcommand> slash_commands;
         for (const Commands::Command& command : Commands::all) {
-            dpp::slashcommand slash_command(command.name, command.description, cluster.me.id);
-            for (const Commands::Option& option : command.options) {
-                slash_command.add_option(
-                    dpp::command_option(dpp::co_string, option.name, option.description, option.required)
-                );
+            std::vector<std::string> names = command.aliases;
+            names.insert(names.begin(), command.name);
+            for (const std::string& name : names) {
+                dpp::slashcommand slash_command(name, command.description, cluster.me.id);
+                for (const Commands::Option& option : command.options) {
+                    slash_command.add_option(
+                        dpp::command_option(dpp::co_string, option.name, option.description, option.required)
+                    );
+                }
+                slash_commands.push_back(slash_command);
             }
-            slash_commands.push_back(slash_command);
         }
         cluster.global_bulk_command_create(slash_commands);
     }

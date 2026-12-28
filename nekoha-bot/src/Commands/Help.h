@@ -19,7 +19,7 @@ namespace Commands {
             const std::string name = context.options.at("command");
             if (!name.empty()) {
                 for (const Command& command : all) {
-                    if (command.name != name) {
+                    if (!has_name(command, name)) {
                         continue;
                     }
 

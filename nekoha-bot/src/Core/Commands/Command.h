@@ -35,11 +35,24 @@ namespace Commands {
 
     struct Command {
         std::string name;
+        std::vector<std::string> aliases;
         std::string description;
         Group group;
         std::vector<Option> options;
         std::function<void(const Context&)> execute;
     };
+
+    inline bool has_name(const Command& command, const std::string& name) {
+        if (command.name == name) {
+            return true;
+        }
+        for (const std::string& alias : command.aliases) {
+            if (alias == name) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     inline dpp::embed create_embed() {
         return dpp::embed().set_color(0xFF66AA);
