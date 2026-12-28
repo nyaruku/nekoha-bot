@@ -4,6 +4,7 @@
 #include "Commands/Help.h"
 #include "Commands/Alias.h"
 #include "Commands/Link.h"
+#include "Commands/Unlink.h"
 #include "Commands/Ping.h"
 #include "Commands/Profile.h"
 #include "Commands/Info.h"
@@ -24,6 +25,7 @@ namespace Commands {
         Alias,
         Ping,
         Link,
+        Unlink,
         Profile,
         Info,
         Status,

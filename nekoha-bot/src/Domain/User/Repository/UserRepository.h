@@ -26,6 +26,13 @@ namespace UserRepository {
         return users.front();
     }
 
+    inline bool remove(const std::string& platform, const std::string& user_id) {
+        const uint64_t removed = Database::run([&](Database::Client& client) {
+            return client.delete_records_s<UserModel>("platform=$1 and user_id=$2", platform, user_id);
+        });
+        return removed > 0;
+    }
+
     inline std::string count(const std::string& platform) {
         const std::vector<std::tuple<std::string>> rows = Database::run([&platform](Database::Client& client) {
             return client.query_s<std::tuple<std::string>>(
