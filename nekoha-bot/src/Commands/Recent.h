@@ -135,6 +135,47 @@ namespace Commands {
         return embed;
     }
 
+    inline void reply_recent(const Context& context, std::string username, std::string mode) {
+        username = get_osu_username(context, username);
+        if (username.empty()) {
+            context.reply(create_embed().set_description("No osu! account linked yet, use the link command first."));
+            return;
+        }
+
+        const nlohmann::json user = OsuService::find_user_by_username(username, mode);
+        if (user.is_null()) {
+            context.reply(create_embed().set_description("Could not find `" + username + "` on osu!."));
+            return;
+        }
+
+        if (mode.empty()) {
+            mode = user.at("playmode");
+        }
+
+        const nlohmann::json scores = OsuService::get_recent_scores(user.at("id").dump(), mode);
+        if (scores.empty()) {
+            context.reply(create_embed().set_description("No recent plays found."));
+            return;
+        }
+
+        Pagination::Pages pages;
+        pages.count = scores.size();
+        pages.current = 0;
+        pages.user_id = context.user_id;
+
+        const std::string platform = context.platform;
+        const int page_count = pages.count;
+        pages.create = [user, scores, mode, page_count, platform](const int page) {
+            return create_recent_embed(user, scores[page], mode, page, page_count, platform);
+        };
+
+        if (pages.count == 1) {
+            context.reply(pages.create(0));
+        } else {
+            context.reply_pages(pages);
+        }
+    }
+
     inline const Command Recent = {
         .name = "recent",
         .aliases = {"rs"},
@@ -144,41 +185,46 @@ namespace Commands {
             {"username", "osu! username or mention of a linked user, leave empty for your own", false}
         },
         .execute = [](const Context& context) {
-            const std::string username = get_osu_username(context, context.options.at("username"));
-            if (username.empty()) {
-                context.reply(create_embed().set_description("No osu! account linked yet, use the link command first."));
-                return;
-            }
+            reply_recent(context, context.options.at("username"), "");
+        }
+    };
 
-            const nlohmann::json user = OsuService::find_user_by_username(username, "");
-            if (user.is_null()) {
-                context.reply(create_embed().set_description("Could not find `" + username + "` on osu!."));
-                return;
-            }
+    inline const Command RecentTaiko = {
+        .name = "recentt",
+        .aliases = {"rst"},
+        .description = "Show the recent taiko plays of a user",
+        .group = Group::Osu,
+        .options = {
+            {"username", "osu! username or mention of a linked user, leave empty for your own", false}
+        },
+        .execute = [](const Context& context) {
+            reply_recent(context, context.options.at("username"), "taiko");
+        }
+    };
 
-            const std::string mode = user.at("playmode");
-            const nlohmann::json scores = OsuService::get_recent_scores(user.at("id").dump(), mode);
-            if (scores.empty()) {
-                context.reply(create_embed().set_description("No recent plays found."));
-                return;
-            }
+    inline const Command RecentCtb = {
+        .name = "recentc",
+        .aliases = {"rsc"},
+        .description = "Show the recent ctb plays of a user",
+        .group = Group::Osu,
+        .options = {
+            {"username", "osu! username or mention of a linked user, leave empty for your own", false}
+        },
+        .execute = [](const Context& context) {
+            reply_recent(context, context.options.at("username"), "fruits");
+        }
+    };
 
-            Pagination::Pages pages;
-            pages.count = scores.size();
-            pages.current = 0;
-            pages.user_id = context.user_id;
-
-            const std::string platform = context.platform;
-            const int page_count = pages.count;
-            pages.create = [user, scores, mode, page_count, platform](const int page) {
-                return create_recent_embed(user, scores[page], mode, page, page_count, platform);
-            };
-
-            if (pages.count == 1) {
-                context.reply(pages.create(0));
-            } else {
-                context.reply_pages(pages);
-            }
+    inline const Command RecentMania = {
+        .name = "recentm",
+        .aliases = {"rsm"},
+        .description = "Show the recent mania plays of a user",
+        .group = Group::Osu,
+        .options = {
+            {"username", "osu! username or mention of a linked user, leave empty for your own", false}
+        },
+        .execute = [](const Context& context) {
+            reply_recent(context, context.options.at("username"), "mania");
         }
     };
 }

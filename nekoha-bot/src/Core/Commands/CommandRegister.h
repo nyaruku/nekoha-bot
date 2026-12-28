@@ -36,6 +36,9 @@ namespace Commands {
         TopCtb,
         TopMania,
         Recent,
+        RecentTaiko,
+        RecentCtb,
+        RecentMania,
         Prefix
     };
 }
