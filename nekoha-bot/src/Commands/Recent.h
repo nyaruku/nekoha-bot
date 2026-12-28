@@ -57,14 +57,14 @@ namespace Commands {
 
         std::string text;
         text += grade + " +" + mods;
-        text += " \\u2022 " + format_number(score.at("score"));
-        text += " \\u2022 " + std::format("{:.2f}%", accuracy);
-        text += " \\u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\\n";
-        text += "**" + pp + "pp** \\u2022 **" + std::to_string(combo) + "x**";
-        text += " \\u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss");
+        text += " \u2022 " + format_number(score.at("score"));
+        text += " \u2022 " + std::format("{:.2f}%", accuracy);
+        text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
+        text += "**" + pp + "pp** \u2022 **" + std::to_string(combo) + "x**";
+        text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss");
 
         std::string embed_title = artist + " - " + title + " [" + version + "]";
-        embed_title += " [" + std::format("{:.2f}", stars) + "\\u2605]";
+        embed_title += " [" + std::format("{:.2f}", stars) + "\u2605]";
 
         const std::string footer = "Page " + std::to_string(page + 1) + "/" + std::to_string(page_count);
         const std::string profile_url = "https://osu.ppy.sh/users/" + id + "/" + mode;
