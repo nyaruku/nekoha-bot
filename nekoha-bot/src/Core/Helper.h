@@ -152,6 +152,10 @@ namespace Commands {
     }
 
     inline std::string get_grade_emote(const std::string& rank, const std::string& platform) {
+        if (rank == "F") {
+            return "**F**";
+        }
+
         std::string grade = rank;
         if (rank == "XH") {
             grade = "SSH";
