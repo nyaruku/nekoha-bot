@@ -1,6 +1,5 @@
 #pragma once
 #include <chrono>
-#include <format>
 #include <map>
 #include <string>
 #include <vector>
@@ -110,6 +109,13 @@ namespace RosuService {
         return attributes;
     }
 
+    inline int get_count(const nlohmann::json& statistics, const std::string& name) {
+        if (statistics.at(name).is_null()) {
+            return 0;
+        }
+        return statistics.at(name);
+    }
+
     inline rosu_pp_GameMode get_mode(const std::string& mode) {
         if (mode == "taiko") {
             return rosu_pp_GameMode_Taiko;
@@ -127,7 +133,7 @@ namespace RosuService {
         const std::string& osu_file,
         const std::string& mode,
         const std::string& mods,
-        const double accuracy
+        const nlohmann::json& statistics
     ) {
         FcAttributes attributes;
         if (osu_file.empty()) {
@@ -161,9 +167,12 @@ namespace RosuService {
             return attributes;
         }
 
+        // misses and the rest of the map get filled up as 300s
         rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new_from_diff_attrs(&difficulty);
         rosu_pp_performance_mods(performance, mods_handle);
-        rosu_pp_performance_accuracy(performance, accuracy);
+        rosu_pp_performance_n_katu(performance, get_count(statistics, "count_katu"));
+        rosu_pp_performance_n100(performance, get_count(statistics, "count_100"));
+        rosu_pp_performance_n50(performance, get_count(statistics, "count_50"));
         rosu_pp_PerformanceAttributes result;
         if (rosu_pp_performance_calculate(performance, &result) == rosu_pp_FfiResult_Ok) {
             attributes.stars = difficulty.stars;
@@ -178,9 +187,8 @@ namespace RosuService {
         const std::string& osu_file,
         const std::string& mode,
         const std::string& mods,
-        const double accuracy,
+        const nlohmann::json& statistics,
         const int combo,
-        const int misses,
         const int passed_objects
     ) {
         if (osu_file.empty()) {
@@ -205,9 +213,13 @@ namespace RosuService {
 
         rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new(map);
         rosu_pp_performance_mods(performance, mods_handle);
-        rosu_pp_performance_accuracy(performance, accuracy);
+        rosu_pp_performance_n_geki(performance, get_count(statistics, "count_geki"));
+        rosu_pp_performance_n300(performance, get_count(statistics, "count_300"));
+        rosu_pp_performance_n_katu(performance, get_count(statistics, "count_katu"));
+        rosu_pp_performance_n100(performance, get_count(statistics, "count_100"));
+        rosu_pp_performance_n50(performance, get_count(statistics, "count_50"));
+        rosu_pp_performance_misses(performance, get_count(statistics, "count_miss"));
         rosu_pp_performance_combo(performance, combo);
-        rosu_pp_performance_misses(performance, misses);
         if (passed_objects > 0) {
             rosu_pp_performance_passed_objects(performance, passed_objects);
         }
@@ -235,16 +247,18 @@ namespace RosuService {
         const std::string& checksum,
         const std::string& mode,
         const std::string& mods,
-        const double accuracy
+        const nlohmann::json& statistics
     ) {
-        const std::string accuracy_text = std::format("{:.2f}", accuracy);
-        const std::string key = "rosu_fc/" + checksum + "/" + mode + "/" + mods + "/" + accuracy_text;
+        std::string key = "rosu_fc/" + checksum + "/" + mode + "/" + mods;
+        key += "/" + std::to_string(get_count(statistics, "count_katu"));
+        key += "/" + std::to_string(get_count(statistics, "count_100"));
+        key += "/" + std::to_string(get_count(statistics, "count_50"));
         const nlohmann::json cached = Cache::get(key);
         if (!cached.is_null()) {
             return cached.get<FcAttributes>();
         }
 
-        const FcAttributes attributes = calculate_fc(get_osu_file(id), mode, mods, accuracy);
+        const FcAttributes attributes = calculate_fc(get_osu_file(id), mode, mods, statistics);
         if (attributes.max_combo > 0) {
             Cache::set(key, attributes, CACHE_TIME);
         }
@@ -256,19 +270,18 @@ namespace RosuService {
         const std::string& checksum,
         const std::string& mode,
         const std::string& mods,
-        const double accuracy,
+        const nlohmann::json& statistics,
         const int combo,
-        const int misses,
         const int passed_objects
     ) {
-        std::string key = "rosu_play/" + checksum + "/" + mode + "/" + mods + "/" + std::format("{:.2f}", accuracy);
-        key += "/" + std::to_string(combo) + "/" + std::to_string(misses) + "/" + std::to_string(passed_objects);
+        std::string key = "rosu_play/" + checksum + "/" + mode + "/" + mods + "/" + statistics.dump();
+        key += "/" + std::to_string(combo) + "/" + std::to_string(passed_objects);
         const nlohmann::json cached = Cache::get(key);
         if (!cached.is_null()) {
             return cached;
         }
 
-        const double pp = calculate_play_pp(get_osu_file(id), mode, mods, accuracy, combo, misses, passed_objects);
+        const double pp = calculate_play_pp(get_osu_file(id), mode, mods, statistics, combo, passed_objects);
         if (pp > 0) {
             Cache::set(key, pp, CACHE_TIME);
         }

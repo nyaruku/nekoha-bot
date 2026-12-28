@@ -63,7 +63,7 @@ namespace Commands {
             }
 
             const RosuService::FcAttributes fc = RosuService::get_fc_attributes(
-                map_id, map.at("checksum"), mode, mods, accuracy
+                map_id, map.at("checksum"), mode, mods, score.at("statistics")
             );
 
             std::string mods_text = mods;

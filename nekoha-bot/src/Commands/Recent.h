@@ -27,7 +27,8 @@ namespace Commands {
         const std::string rank = score.at("rank");
         const double accuracy = score.at("accuracy").get<double>() * 100;
         const int combo = score.at("max_combo");
-        const int misses = score.at("statistics").at("count_miss");
+        const nlohmann::json& statistics = score.at("statistics");
+        const int misses = statistics.at("count_miss");
 
         std::string mods;
         for (const std::string mod : score.at("mods")) {
@@ -43,12 +44,12 @@ namespace Commands {
         double ar = map.at("ar");
         double od = map.at("accuracy");
         double hp = map.at("drain");
-        double length = map.at("total_length");
+        double length = map.at("hit_length");
         double bpm = map.at("bpm");
         const std::string map_id = map.at("id").dump();
         const std::string checksum = map.at("checksum");
         const RosuService::Attributes attributes = RosuService::get_attributes(map_id, checksum, mods);
-        const RosuService::FcAttributes fc = RosuService::get_fc_attributes(map_id, checksum, mode, mods, accuracy);
+        const RosuService::FcAttributes fc = RosuService::get_fc_attributes(map_id, checksum, mode, mods, statistics);
         if (fc.max_combo > 0) {
             stars = fc.stars;
         }
@@ -62,7 +63,7 @@ namespace Commands {
         }
 
         int hit_count = 0;
-        for (const auto& [name, count] : score.at("statistics").items()) {
+        for (const auto& [name, count] : statistics.items()) {
             if (!count.is_null()) {
                 hit_count += count.get<int>();
             }
@@ -75,7 +76,7 @@ namespace Commands {
 
         double pp = 0;
         if (score.at("pp").is_null()) {
-            pp = RosuService::get_play_pp(map_id, checksum, mode, mods, accuracy, combo, misses, passed_objects);
+            pp = RosuService::get_play_pp(map_id, checksum, mode, mods, statistics, combo, passed_objects);
         } else {
             pp = score.at("pp");
         }
