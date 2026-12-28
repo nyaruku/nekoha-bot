@@ -61,7 +61,15 @@ namespace Commands {
         text += " \u2022 " + std::format("{:.2f}%", accuracy);
         text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
         text += "**" + pp + "pp** \u2022 **" + std::to_string(combo) + "x**";
-        text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss");
+        text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss") + "\n";
+
+        std::string map_stats = "CS: " + format_decimal(map.at("cs"));
+        map_stats += " AR: " + format_decimal(map.at("ar"));
+        map_stats += " OD: " + format_decimal(map.at("accuracy"));
+        map_stats += " HP: " + format_decimal(map.at("drain"));
+
+        text += format_code(format_length(map.at("total_length"))) + " \u2022 " + format_code(map_stats);
+        text += " \u2022 " + Emotes::get(platform, "map_bpm") + " " + format_decimal(map.at("bpm"));
 
         std::string embed_title = artist + " - " + title + " [" + version + "]";
         embed_title += " [" + std::format("{:.2f}", stars) + "\u2605]";
