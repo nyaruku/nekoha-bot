@@ -49,8 +49,10 @@ namespace Commands {
         const std::string checksum = map.at("checksum");
         const RosuService::Attributes attributes = RosuService::get_attributes(map_id, checksum, mods);
         const RosuService::FcAttributes fc = RosuService::get_fc_attributes(map_id, checksum, mode, mods, accuracy);
+        if (fc.max_combo > 0) {
+            stars = fc.stars;
+        }
         if (!attributes.pp.empty()) {
-            stars = attributes.stars;
             cs = attributes.cs;
             ar = attributes.ar;
             od = attributes.od;
