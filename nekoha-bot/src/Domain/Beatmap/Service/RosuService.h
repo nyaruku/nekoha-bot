@@ -174,6 +174,54 @@ namespace RosuService {
         return attributes;
     }
 
+    inline double calculate_play_pp(
+        const std::string& osu_file,
+        const std::string& mode,
+        const std::string& mods,
+        const double accuracy,
+        const int combo,
+        const int misses,
+        const int passed_objects
+    ) {
+        if (osu_file.empty()) {
+            return 0;
+        }
+
+        const auto* bytes = reinterpret_cast<const uint8_t*>(osu_file.data());
+        rosu_pp_BeatmapHandle* map = nullptr;
+        if (rosu_pp_beatmap_from_bytes(bytes, osu_file.size(), &map) != rosu_pp_FfiResult_Ok) {
+            return 0;
+        }
+        rosu_pp_ModsHandle* mods_handle = nullptr;
+        if (rosu_pp_mods_from_acronym(mods.c_str(), &mods_handle) != rosu_pp_FfiResult_Ok) {
+            rosu_pp_beatmap_free(map);
+            return 0;
+        }
+        if (rosu_pp_beatmap_convert(map, get_mode(mode), mods_handle) != rosu_pp_FfiResult_Ok) {
+            rosu_pp_mods_free(mods_handle);
+            rosu_pp_beatmap_free(map);
+            return 0;
+        }
+
+        rosu_pp_PerformanceHandle* performance = rosu_pp_performance_new(map);
+        rosu_pp_performance_mods(performance, mods_handle);
+        rosu_pp_performance_accuracy(performance, accuracy);
+        rosu_pp_performance_combo(performance, combo);
+        rosu_pp_performance_misses(performance, misses);
+        if (passed_objects > 0) {
+            rosu_pp_performance_passed_objects(performance, passed_objects);
+        }
+
+        double pp = 0;
+        rosu_pp_PerformanceAttributes result;
+        if (rosu_pp_performance_calculate(performance, &result) == rosu_pp_FfiResult_Ok) {
+            pp = result.pp;
+        }
+        rosu_pp_mods_free(mods_handle);
+        rosu_pp_beatmap_free(map);
+        return pp;
+    }
+
     inline std::string get_osu_file(const std::string& id) {
         std::string osu_file = NekohaService::get_osu_file(id);
         if (osu_file.empty()) {
@@ -201,6 +249,30 @@ namespace RosuService {
             Cache::set(key, attributes, CACHE_TIME);
         }
         return attributes;
+    }
+
+    inline double get_play_pp(
+        const std::string& id,
+        const std::string& checksum,
+        const std::string& mode,
+        const std::string& mods,
+        const double accuracy,
+        const int combo,
+        const int misses,
+        const int passed_objects
+    ) {
+        std::string key = "rosu_play/" + checksum + "/" + mode + "/" + mods + "/" + std::format("{:.2f}", accuracy);
+        key += "/" + std::to_string(combo) + "/" + std::to_string(misses) + "/" + std::to_string(passed_objects);
+        const nlohmann::json cached = Cache::get(key);
+        if (!cached.is_null()) {
+            return cached;
+        }
+
+        const double pp = calculate_play_pp(get_osu_file(id), mode, mods, accuracy, combo, misses, passed_objects);
+        if (pp > 0) {
+            Cache::set(key, pp, CACHE_TIME);
+        }
+        return pp;
     }
 
     inline Attributes get_attributes(const std::string& id, const std::string& checksum, const std::string& mods) {
