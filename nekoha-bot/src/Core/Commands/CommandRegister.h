@@ -2,6 +2,7 @@
 #include <vector>
 #include "Command.h"
 #include "Commands/Help.h"
+#include "Commands/Alias.h"
 #include "Commands/Link.h"
 #include "Commands/Ping.h"
 #include "Commands/Profile.h"
@@ -20,6 +21,7 @@
 namespace Commands {
     inline const std::vector<Command> all = {
         Help,
+        Alias,
         Ping,
         Link,
         Profile,
