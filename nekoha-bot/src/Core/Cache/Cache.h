@@ -21,16 +21,16 @@ namespace Cache {
         return nlohmann::json::parse(std::get<0>(rows.front()));
     }
 
-    inline void set(const std::string& key, const nlohmann::json& data, const std::chrono::minutes duration) {
+    inline void set(const std::string& key, const nlohmann::json& data, const std::chrono::seconds duration) {
         const std::string json = data.dump();
-        const int minutes = duration.count();
+        const int seconds = duration.count();
         const std::vector<std::tuple<std::string>> saved = Database::run([&](Database::Client& client) {
             return client.query_s<std::tuple<std::string>>(R"sql(
                 INSERT INTO cache (key, data, expires_at)
-                VALUES ($1, $2, now() + make_interval(mins => $3))
+                VALUES ($1, $2, now() + make_interval(secs => $3))
                 ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, expires_at = EXCLUDED.expires_at
                 RETURNING key
-            )sql", key, json, minutes);
+            )sql", key, json, seconds);
         });
         if (saved.empty()) {
             Logger::log(Logger::Category::Error, "Could not cache " + key);

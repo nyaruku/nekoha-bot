@@ -7,6 +7,7 @@
 
 namespace OsuService {
     inline constexpr std::chrono::hours USER_CACHE_TIME{1};
+    inline constexpr std::chrono::seconds RECENT_CACHE_TIME{15};
 
     inline void refresh_token() {
         osu::refresh_token(Env::OSU_API_CLIENT_ID, Env::OSU_API_CLIENT_SECRET);
@@ -53,7 +54,13 @@ namespace OsuService {
     }
 
     inline nlohmann::json get_recent_scores(const std::string& user_id, const std::string& mode) {
-        return osu::get_recent_scores(user_id, mode);
+        const std::string key = "/users/" + user_id + "/scores/recent/" + mode;
+        nlohmann::json scores = Cache::get(key);
+        if (scores.is_null()) {
+            scores = osu::get_recent_scores(user_id, mode);
+            Cache::set(key, scores, RECENT_CACHE_TIME);
+        }
+        return scores;
     }
 
     inline std::string get_osu_file(const std::string& id) {
