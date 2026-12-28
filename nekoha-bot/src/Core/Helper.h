@@ -150,4 +150,18 @@ namespace Commands {
     inline std::string format_code(const std::string& text) {
         return "`" + text + "`";
     }
+
+    inline std::string get_grade_emote(const std::string& rank, const std::string& platform) {
+        std::string grade = rank;
+        if (rank == "XH") {
+            grade = "SSH";
+        } else if (rank == "X") {
+            grade = "SS";
+        }
+
+        for (char& letter : grade) {
+            letter = std::tolower(letter);
+        }
+        return Emotes::get(platform, "grade_" + grade);
+    }
 }

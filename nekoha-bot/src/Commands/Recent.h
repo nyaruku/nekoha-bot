@@ -43,7 +43,7 @@ namespace Commands {
         }
 
         std::string text;
-        text += "**" + rank + "** +" + mods;
+        text += get_grade_emote(rank, platform) + " +" + mods;
         text += " \\u2022 " + format_number(score.at("score"));
         text += " \\u2022 " + std::format("{:.2f}%", accuracy);
         text += " \\u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\\n";

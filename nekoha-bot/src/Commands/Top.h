@@ -1,5 +1,4 @@
 #pragma once
-#include <cctype>
 #include <format>
 #include <string>
 #include "Core/Commands/Command.h"
@@ -10,20 +9,6 @@
 
 namespace Commands {
     inline constexpr int TOP_PAGE_SIZE = 5;
-
-    inline std::string get_grade_emote(const std::string& rank, const std::string& platform) {
-        std::string grade = rank;
-        if (rank == "XH") {
-            grade = "SSH";
-        } else if (rank == "X") {
-            grade = "SS";
-        }
-
-        for (char& letter : grade) {
-            letter = std::tolower(letter);
-        }
-        return Emotes::get(platform, "grade_" + grade);
-    }
 
     inline std::string get_hits_text(const nlohmann::json& statistics, const std::string& mode) {
         std::string text = "{";
