@@ -48,6 +48,7 @@ namespace Commands {
         const std::string map_id = map.at("id").dump();
         const std::string checksum = map.at("checksum");
         const RosuService::Attributes attributes = RosuService::get_attributes(map_id, checksum, mods);
+        const RosuService::FcAttributes fc = RosuService::get_fc_attributes(map_id, checksum, mode, mods, accuracy);
         if (!attributes.pp.empty()) {
             stars = attributes.stars;
             cs = attributes.cs;
@@ -81,7 +82,8 @@ namespace Commands {
         text += " \u2022 " + format_number(score.at("score"));
         text += " \u2022 " + std::format("{:.2f}%", accuracy);
         text += " \u2022 " + format_code(format_time_ago(score.at("created_at"))) + "\n";
-        text += "**" + pp + "pp** \u2022 **" + std::to_string(combo) + "x**";
+        text += "**" + pp + "**/" + std::format("{:.2f}PP", fc.pp);
+        text += " \u2022 **" + std::to_string(combo) + "x**/" + std::to_string(fc.max_combo) + "x";
         text += " \u2022 " + std::to_string(misses) + " " + Emotes::get(platform, "hit_miss") + "\n";
 
         std::string map_stats = "CS: " + format_decimal(cs);
