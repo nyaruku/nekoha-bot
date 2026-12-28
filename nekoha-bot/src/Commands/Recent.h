@@ -74,7 +74,12 @@ namespace Commands {
         std::string embed_title = artist + " - " + title + " [" + version + "]";
         embed_title += " [" + std::format("{:.2f}", stars) + "\u2605]";
 
-        const std::string footer = "Page " + std::to_string(page + 1) + "/" + std::to_string(page_count);
+        const std::string creator = set.at("creator");
+        const std::string map_status = set.at("status");
+        const std::string creator_avatar = "https://a.ppy.sh/" + set.at("user_id").dump();
+
+        std::string footer = "Mapset by " + creator + " \u2022 " + capitalize(map_status);
+        footer += " \u2022 Page " + std::to_string(page + 1) + "/" + std::to_string(page_count);
         const std::string profile_url = "https://osu.ppy.sh/users/" + id + "/" + mode;
         const std::string flag_url = "https://assets.ppy.sh/old-flags/" + country + ".png";
 
@@ -83,7 +88,7 @@ namespace Commands {
         embed.set_title(embed_title);
         embed.set_url("https://osu.ppy.sh/beatmaps/" + map.at("id").dump());
         embed.set_description(text);
-        embed.set_footer(dpp::embed_footer().set_text(footer));
+        embed.set_footer(dpp::embed_footer().set_text(footer).set_icon(creator_avatar));
         return embed;
     }
 
